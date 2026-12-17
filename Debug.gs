@@ -214,6 +214,37 @@ function runManualUrlsExample() {
 }
 
 /**
+ * Generates a test 4-page Executive Dossier (2-page CV + 2-page Technical Background Brief)
+ * directly from GOLD_STANDARD_CV_DATA into output/ so you can visually verify layout & PDF page count
+ * without calling Gemini.
+ *
+ * @param {string} lang "en" or "fr" (default "en")
+ */
+function testExecutiveDossierRender(lang) {
+  const targetLang = (lang || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+  const root = getOrCreateFolder(ROOT_FOLDER_NAME);
+  const inputFolder = getOrCreateFolderIn(root, INPUT_FOLDER_NAME);
+  const outputFolder = getOrCreateFolderIn(root, OUTPUT_FOLDER_NAME);
+
+  const dossier = enrichDossierDefaults(null, targetLang, DEFAULT_8_PROJECT_KEYS, null);
+  const rand = Math.floor(Math.random() * 900000) + 10000;
+  const fileName = `${CANDIDATE_PROFILE.safeName}-ExecutiveDossier-Test-${targetLang.toUpperCase()}-${rand}`;
+
+  const result = generateExecutiveDossierFiles(
+    inputFolder,
+    outputFolder,
+    CANDIDATE_PROFILE.templateCvName,
+    dossier,
+    fileName,
+    true
+  );
+
+  console.log(`✅ Test Executive Dossier (${targetLang.toUpperCase()}) generated: ${result.pageCount} page(s)`);
+  console.log(`Doc URL: ${result.docUrl}`);
+  return result;
+}
+
+/**
  * Utility to clear the processed jobs cache from ScriptProperties.
  * Allows re-running all offers immediately without clearing Google Sheets.
  */

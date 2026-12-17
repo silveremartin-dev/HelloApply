@@ -688,3 +688,518 @@ function getTechnicalNote(language, projectKeys = null, targetTitle = null) {
   return TECHNICAL_NOTE_FR;
 }
 
+// --- 6. GOLD-STANDARD STRUCTURED CV DATA & PORTFOLIO HELPERS (V7.0 EXECUTIVE DOSSIER) ---
+const DEFAULT_8_PROJECT_KEYS = ["openprimer", "helloapply", "episteme", "swarmforge", "ether", "nexuslayer", "praxis", "volumen"];
+
+const GOLD_STANDARD_CV_DATA = {
+  fr: {
+    headline: "MANAGER EN TRANSFORMATION DIGITALE | ARCHITECTE SYSTÈMES & IA | LEAD DÉVELOPPEUR",
+    executive_summary: "Plus de 25 ans d'expérience combinant le **pilotage stratégique de la transformation numérique** (AMOA, direction de projets, urbanisation du SI, modernisation de legacy critique) et une **expertise d'architecture logicielle distribuée et d'ingénierie augmentée par IA**. Capacité démontrée à dialoguer avec les directions générales et métiers pour aligner l'IT sur la création de valeur (**+400% de CA client consolidé** chez Deloitte/Equitive), tout en conservant une pratique \"hands-on\" de haut niveau capable de concevoir, auditer et délivrer des architectures microservices, cloud-native et haute performance.",
+    competency_pillars: [
+      {
+        title: "Direction & Transformation",
+        bullets: [
+          "**AMOA & Cadrage Stratégique** : alignement SI/Métier, ROI.",
+          "**Modernisation Legacy** : audit, refonte, flux ETL, RPA.",
+          "**Gouvernance & Méthodes** : Agile/Scrum, Cycle en V.",
+          "**Conformité & Risques** : RGPD, cybersécurité, RH."
+        ]
+      },
+      {
+        title: "Architecture Systèmes & IA",
+        bullets: [
+          "**Systèmes Distribués** : microservices, Kafka, gRPC, REST.",
+          "**IA Agentique & LLMs** : multi-agents (Antigravity), RAG.",
+          "**Cloud & Hybride** : GCP, AWS, Kubernetes, Docker, HA.",
+          "**Calcul Intensif (HPC)** : bas-niveau, GPU (CUDA)."
+        ]
+      },
+      {
+        title: "Ingénierie & Delivery",
+        bullets: [
+          "**Langages** : Java (1.0 à 25+), Rust, Python, C#, SQL.",
+          "**Frameworks** : Spring Boot 3, Javalin, Next.js 15, FastAPI.",
+          "**Données** : PostgreSQL, Oracle (9i-19c), SQL Server.",
+          "**Qualité & DevOps** : CI/CD (GitHub Actions), TDD."
+        ]
+      }
+    ],
+    experiences_page1: [
+      {
+        role: "Lead Architecte & Développeur Open Source",
+        company: "Mécénat GitHub & Recherche Deep-Tech",
+        location: "Lorient (Remote)",
+        dates: "07/2025 - Présent",
+        intro: "Direction technique et architecture d'un écosystème souverain de 18 frameworks deep-tech (+1M lignes de code en Java 25, Rust, Python, TypeScript) illustrant la transformation digitale des cycles d'ingénierie par IA :",
+        bullets: [
+          "**Ingénierie augmentée par IA (Google Antigravity)** : Automatisation de 80% des tests unitaires et de la documentation, division par 5 du cycle moyen de mise en production logicielle.",
+          "**HPC & Systèmes distribués massifs** : Conception d'**Episteme** (calcul scientifique Java 25 / Panama FFM hors-heap, benchmarks 15x supérieurs aux standards Apache) et **SwarmForge** (simulation multi-agents 2M entités, ECS, Kubernetes, gRPC).",
+          "**Plateformes Cloud & IA Générative** : Architecture d'**OpenPrimer** (SaaS EdTech multi-agents, inférence hybride WebLLM/Gemini 2.5, Next.js 15, Supabase RLS) et d'**Ether** (simulation cliodynamique multi-nœuds, Java 21 Loom, Rust FFI, Uber H3, PostGIS)."
+        ],
+        environment: "Google Antigravity, Java 21-25, Rust, Python, Next.js 15, Spring Boot 3, Kubernetes, Docker, gRPC, Redis, PostgreSQL."
+      },
+      {
+        role: "Spécialiste Support Informatique Senior & Expert SI Industriel",
+        company: "Techteam (Fives Syleps)",
+        location: "Lorient",
+        dates: "06/2024 - 07/2025",
+        intro: "Maintien en condition opérationnelle (MCO) et fiabilisation de plateformes logistiques automatisées et robotisées (WMS, WCS, GPAO, MES) en environnement industriel 24/7 sous flux tendus :",
+        bullets: [
+          "**Gestion d'incidents critiques & MCO** : Résolution en temps réel des blocages applicatifs et bases de données (Niveaux 1 à 3), garantissant un taux de disponibilité supérieur à 99,8%.",
+          "**Modernisation de l'infrastructure & Sécurité** : Audit et rationalisation des accès VPN sécurisés et du parc de virtualisation (VMware, Hyper-V), réduisant de **35% le temps moyen d'intervention** de l'équipe support.",
+          "**Performance des données** : Maintenance, tuning d'index et administration des bases transactionnelles à haute volumétrie (Oracle 19c, MS SQL Server) et fiabilisation des flux d'échanges SFTP industriels."
+        ],
+        environment: "Windows Server, Linux/Unix, Oracle 19c, MS SQL Server, VMware, Hyper-V, SFTP, Java, .NET/C#, PL/SQL, Bash."
+      },
+      {
+        role: "Responsable IT & Chef de Projet AMOA",
+        company: "Equitive (Groupe Deloitte)",
+        location: "Lorient",
+        dates: "10/2012 - 11/2023 (11 ans)",
+        intro: "Direction de la transformation digitale et pilotage stratégique AMOA de solutions de dématérialisation RH/paie, facturation électronique et subventions (notamment pour le Ministère de la Culture) :",
+        bullets: [
+          "**Impact Business & Croissance** : Pilotage stratégique des projets et relation client de haut niveau ayant contribué directement à une **croissance de 400% du chiffre d'affaires client consolidé** sur 7 ans.",
+          "**Direction de Projets & Delivery** : Encadrement d'équipes pluridisciplinaires (jusqu'à 8 ingénieurs/développeurs), cadrage des besoins, gestion budgétaire, plannings et conduite du changement en méthodes Agiles/Scrum et Cycle en V.",
+          "**Urbanisation du SI & Cloud Hybride** : Modernisation globale de l'infrastructure vers un cluster haute disponibilité de plus de **100 machines virtuelles sécurisées** (VMware, Hyper-V, Docker, Apache Tomcat, Jenkins, Redmine, Git).",
+          "**Automatisation des Processus (RPA & ETL)** : Conception d'interfaces de données unifiées (Talend ETL, SOAP/REST, PowerShell) et d'automates RPA (UiPath) **réduisant les tâches manuelles récurrentes de 80%**.",
+          "**Cybersécurité & Gouvernance des Données (RGPD)** : Sécurisation de bout en bout des flux (TLS/SSL) et des volumes, mise en place des politiques d'anonymisation, pseudonymisation et purge des données sensibles RH et paie."
+        ],
+        environment: "Java, .NET/C#, Webdev, SQL Server, Oracle, Talend ETL, VMware, Hyper-V, Docker, Jenkins, UiPath, Redmine, Git, PowerShell, REST."
+      }
+    ],
+    experiences_page2: [
+      {
+        role: "Architecte Base de Données & Tech Leader",
+        company: "Hardis",
+        location: "Grenoble",
+        dates: "03/2011 - 02/2012",
+        intro: "Architecture et modélisation des données pour les plateformes de gestion d'assurance :",
+        bullets: [
+          "Modélisation, optimisation et refonte de la base de données Oracle 11g (tuning SQL/PL-SQL, indexation) pour le compte de **Groupe Mutuel Assurances**.",
+          "Architecture des flux de migration de données massives (Talend ETL) et développement des couches de persistance d'une application riche client-serveur (J2EE/RCP).",
+          "Encadrement technique de **5 développeurs seniors** : revues de code, bonnes pratiques TDD sous JUnit, intégration continue."
+        ],
+        environment: "Java J2EE, Spring, Hibernate, Oracle 11g, PL/SQL, Talend ETL, JUnit, Eclipse RCP/SWT."
+      },
+      {
+        role: "Ingénieur d'Études & de Développement",
+        company: "HR Team (EDF / Atos Worldgrid)",
+        location: "Grenoble",
+        dates: "10/2010 - 03/2011",
+        intro: "Conception et optimisation de services Web transactionnels critiques pour le secteur de l'énergie :",
+        bullets: [
+          "Conception et optimisation de services Web J2EE transactionnels critiques (SOAP, WSDL, Spring, Hibernate) pour les flux d'énergie d'**EDF**.",
+          "Rédaction des dossiers d'architecture technique (DAT), plans de tests d'intégration JUnit et maintien en condition opérationnelle (MCO)."
+        ],
+        environment: "Java, J2EE, Servlets, WSDL, SOAP, Spring, Hibernate, Oracle, JUnit, Eclipse."
+      },
+      {
+        role: "Ingénieur R&D & Consultant Java",
+        company: "Steria",
+        location: "Grenoble / Lille",
+        dates: "04/2006 - 07/2010",
+        intro: "Missions de conseil en architecture et développement logiciel J2EE pour grands comptes industriels :",
+        bullets: [
+          "**STMicroelectronics (Crolles 2)** : Développement de services Web J2EE interfaçant en temps réel les lignes de fabrication de semi-conducteurs ; anglais technique au quotidien.",
+          "**Camaïeu** : Maintenance corrective et évolutive des plateformes logistiques et gestion des stocks en temps réel (Spring, Hibernate, Oracle 10g, C3P0, EHCache).",
+          "**France Télécom & Schneider Electric** : Refonte de services transactionnels clients et exécution de plans de tests industriels (Quality Center)."
+        ],
+        environment: "Java, J2EE, Servlets, JSP, Struts, Spring, Hibernate, Oracle 9i/10g, C3P0, EHCache, Quality Center, UML."
+      },
+      {
+        role: "Architecte Logiciel & Co-Fondateur",
+        company: "Projets Pionniers R&D Open Source",
+        location: "Grenoble / Genève",
+        dates: "2002 - 2008",
+        intro: "Initiatives fondatrices en calcul formel, robotique autonome et mondes virtuels distribués :",
+        bullets: [
+          "**jRobotics.org (2007–2008)** : Co-fondateur et architecte d'un framework Java open-source (+1 000 classes) dédié au contrôle robotique temps réel et simulation 3D (Java 5 multithreadé, Java3D, TCP/IP).",
+          "**Calcul Scientifique & JSR-275 (2004–2007)** : Co-fondateur et architecte d'une bibliothèque scientifique Java majeure (+5 000 classes de calcul formel et analyse dimensionnelle) en liaison étroite avec les travaux de standardisation JSR-275 (Units & Measures API).",
+          "**Digital Biosphere (2002–2003)** : Conception d'un moteur de monde virtuel 3D distribué temps réel (Java, JDO, réseau UDP/TCP Multicast sécurisé SSL, VRML/X3D)."
+        ],
+        environment: "Java (JDK 1.1 à 5), JDO, Java3D, VRML/X3D, TCP/IP, UDP Multicast, SSL, Unix/Linux, Oracle, MySQL."
+      },
+      {
+        role: "Assistant R&D, Enseignement & Administrateur Systèmes",
+        company: "TECFA — Université de Genève",
+        location: "Genève (Suisse)",
+        dates: "1994 - 1999",
+        intro: "Recherche pionnière en technologies éducatives, informatique cognitive et administration d'infrastructures :",
+        bullets: [
+          "R&D en informatique cognitive et technologies éducatives : conception d'interfaces graphiques interactives, de simulations de vie artificielle et d'environnements virtuels 3D distribués (VRML).",
+          "Enseignement et encadrement des étudiants de 3e cycle / DESS en conception de logiciels interactifs et hypermédias.",
+          "Administration système et réseau d'un parc hétérogène de **plus de 80 serveurs et postes** (Unix, Linux, SunOS, Novell, Mac, Windows), gestion de la sécurité et des services Internet/Intranet pionniers du web."
+        ],
+        environment: "Unix, Linux, SunOS, Solaris, C, C++, VRML, HTML, TCP/IP, Novell Netware."
+      }
+    ],
+    education_left: {
+      title: "Diplômes Scientifiques & Informatique",
+      items: [
+        { degree: "DEA Sciences Cognitives (Option IA)", detail: "I.N.P.G Grenoble (1994) — Boursier au mérite, Mention Assez Bien." },
+        { degree: "Certificat Neurosciences & DESS Psychologie", detail: "Université de Genève (1997–1998)." },
+        { degree: "Maîtrise Informatique & DEUG MASS (Maths)", detail: "Université Joseph Fourier & UPMF Grenoble (1993)." }
+      ]
+    },
+    education_right: {
+      title: "Humanités, Recherche & Langues",
+      items: [
+        { degree: "Master 2 Recherche Histoire (Valorisation)", detail: "Université Bretagne Sud (2025) — Mention Bien." },
+        { degree: "Licences (L3) Sociologie & Histoire Art", detail: "Universités de Toulouse & Grenoble (2010)." },
+        { degree: "Langues", detail: "**Anglais C2 Bilingue** (TOEFL 267/300) | **Français Langue maternelle** | Espagnol B2 | Italien B1" }
+      ]
+    },
+    expertise_left: {
+      title: "Management, Stratégie & Transformation",
+      bullets: [
+        "**Leadership Technique & Vision Métier** : Capacité à vulgariser les enjeux techniques auprès des comités exécutifs et à traduire les objectifs business en feuilles de route d'architecture pragmatiques et rentables.",
+        "**Urbanisation du SI & Dé-risquage du Legacy** : Expérience confirmée dans la modernisation progressive de systèmes patrimoniaux complexes, la mise en place d'architectures de médiation (APIs, ETL, RPA) sans rupture de service.",
+        "**Excellence Opérationnelle & Conduite du Changement** : Culture de la mesure du ROI, mise en œuvre de méthodologies Agiles adaptées, tutorat bienveillant et montée en compétences des équipes."
+      ]
+    },
+    expertise_right: {
+      title: "Architecture, IA & Qualité d'Ingénierie",
+      bullets: [
+        "**Rigueur d'Ingénierie & Souveraineté** : Application systématique des standards de qualité logicielle (TDD, couverture de tests >80%, intégration continue, architecture propre sans dépendances superflues).",
+        "**Industrialisation de l'IA Générative** : Maîtrise opérationnelle des architectures multi-agents, pipelines RAG et intégration des LLMs/SLMs pour automatiser les processus métiers et décupler la productivité.",
+        "**Haute Performance & FinOps** : Optimisation fine des coûts d'infrastructure cloud et d'inférence IA, conception d'architectures résilientes à haute disponibilité et faible empreinte mémoire."
+      ]
+    }
+  },
+  en: {
+    headline: "DIGITAL TRANSFORMATION MANAGER | SYSTEMS & AI ARCHITECT | LEAD ENGINEER",
+    executive_summary: "Over 25 years of cross-functional expertise bridging **strategic digital transformation leadership** (AMOA, IT program management, enterprise urbanisation, mission-critical legacy modernization) and **hands-on distributed systems & AI-augmented software engineering**. Proven executive track record aligning IT investments with core business objectives (**+400% consolidated client turnover** at Deloitte/Equitive), while designing, auditing, and delivering high-concurrency microservices, cloud-native architectures, and resilient distributed platforms.",
+    competency_pillars: [
+      {
+        title: "Leadership & Transformation",
+        bullets: [
+          "**Strategic AMOA & C-Level Alignment**: roadmaps, ROI, value.",
+          "**Legacy Modernization**: audit, decoupling, ETL & RPA.",
+          "**Governance & Delivery**: Agile/Scrum, Waterfall, budgets.",
+          "**Compliance & Security**: GDPR, data privacy, cybersecurity."
+        ]
+      },
+      {
+        title: "Systems Architecture & AI",
+        bullets: [
+          "**Distributed Systems**: microservices, Kafka, gRPC, REST.",
+          "**Agentic AI & LLMs**: multi-agent orchestration, RAG.",
+          "**Cloud & Hybrid**: GCP, AWS, Kubernetes, Docker, HA.",
+          "**High-Performance (HPC)**: low-level, GPU (CUDA)."
+        ]
+      },
+      {
+        title: "Software Engineering",
+        bullets: [
+          "**Languages**: Java (1.0 to 25+), Rust, Python, C#, SQL.",
+          "**Frameworks**: Spring Boot 3, Javalin, Next.js 15, FastAPI.",
+          "**Databases**: PostgreSQL, Oracle (9i-19c), SQL Server.",
+          "**Quality & DevOps**: CI/CD (GitHub Actions), TDD."
+        ]
+      }
+    ],
+    experiences_page1: [
+      {
+        role: "Lead Architect & Open Source Developer",
+        company: "GitHub Sponsorship & Deep-Tech R&D",
+        location: "Lorient (Remote)",
+        dates: "07/2025 - Present",
+        intro: "Technical direction and architecture of a sovereign ecosystem of 18 deep-tech frameworks (+1M lines of code in Java 25, Rust, Python, TypeScript) pioneering AI-augmented software engineering:",
+        bullets: [
+          "**AI-Augmented Engineering (Google Antigravity)**: Automated 80% of unit tests and documentation, reducing the average software release cycle by 5x.",
+          "**HPC & Massive Distributed Systems**: Architected **Episteme** (distributed scientific computing in Java 25, Project Panama FFM off-heap, benchmarks 15x higher than Apache standards) and **SwarmForge** (multi-agent simulation scaling to 2M entities, ECS Artemis-odb, Kubernetes sharding, gRPC/FlatBuffers).",
+          "**Cloud-Native & Generative AI Platforms**: Conceived **OpenPrimer** (autonomous EdTech SaaS, hybrid WebLLM/Gemini 2.5 inference, Next.js 15, Supabase RLS) and **Ether** (cliodynamics simulation engine, Java 21 Loom, Rust FFI, Uber H3, PostGIS)."
+        ],
+        environment: "Google Antigravity, Java 21-25, Rust, Python, Next.js 15, Spring Boot 3, Kubernetes, Docker, gRPC, Redis, PostgreSQL."
+      },
+      {
+        role: "Senior IT Support Specialist & Industrial IS Expert",
+        company: "Techteam (Fives Syleps)",
+        location: "Lorient, France",
+        dates: "06/2024 - 07/2025",
+        intro: "Mission-critical 24/7 operational support and reliability engineering for automated robotics and logistics platforms (WMS, WCS, ERP, MES) under continuous high throughput:",
+        bullets: [
+          "**Critical Incident Management & MCO**: Real-time root-cause analysis and resolution of production outages across application tiers and databases (L1, L2, L3), ensuring >99.8% availability.",
+          "**Infrastructure Modernization & Security**: Audited and streamlined secure VPN routing and the virtualization farm (VMware, Hyper-V), **reducing support diagnosis and connection times by 35%**.",
+          "**Database Performance**: Administration, query tuning, and index optimization for high-volume transactional databases (Oracle 19c, MS SQL Server) and industrial SFTP data pipelines."
+        ],
+        environment: "Windows Server, Linux/Unix, Oracle 19c, MS SQL Server, VMware, Hyper-V, SFTP, Java, .NET/C#, PL/SQL, Bash."
+      },
+      {
+        role: "IT Manager & AMOA Project Director",
+        company: "Equitive (Deloitte Group)",
+        location: "Lorient, France",
+        dates: "10/2012 - 11/2023 (11 years)",
+        intro: "Led enterprise digital transformation and strategic AMOA project steering for large-scale paperless solutions, automated payroll, e-invoicing, and grant workflows (notably for the French Ministry of Culture):",
+        bullets: [
+          "**Business Growth & Strategic Impact**: C-level advisory and program steering directly driving **400% consolidated client turnover growth** over 7 years.",
+          "**Program Delivery & Leadership**: Managed cross-functional teams (up to 8 engineers and developers), budget allocation, scope definition, and Agile/Scrum and Waterfall roadmaps.",
+          "**Enterprise Architecture & Hybrid Cloud**: Scaled IT infrastructure to an enterprise private cloud exceeding **100 secure virtual machines** (VMware, Hyper-V, Docker, Apache Tomcat, Jenkins, Redmine, Git).",
+          "**Process Automation (RPA & ETL)**: Built unified integration bridges (Talend ETL, SOAP/REST, PowerShell) and RPA bots (UiPath), **eliminating 80% of repetitive manual data entry**.",
+          "**Cybersecurity & Data Governance (GDPR)**: End-to-end data encryption (TLS/SSL), automated purging, pseudonymization, and anonymization pipelines for sensitive HR and payroll records."
+        ],
+        environment: "Java, .NET/C#, Webdev, SQL Server, Oracle, Talend ETL, VMware, Hyper-V, Docker, Jenkins, UiPath, Redmine, Git, PowerShell, REST."
+      }
+    ],
+    experiences_page2: [
+      {
+        role: "Database Architect & Tech Leader",
+        company: "Hardis",
+        location: "Grenoble, France",
+        dates: "03/2011 - 02/2012",
+        intro: "Database architecture and performance engineering for healthcare insurance platforms:",
+        bullets: [
+          "Modeled, optimized, and tuned complex Oracle 11g database schemas (PL/SQL, stored procedures, indexing) for **Groupe Mutuel Assurances**.",
+          "Architected high-throughput ETL data migration pipelines (Talend) and developed persistence layers for large-scale enterprise RCP J2EE applications.",
+          "Supervised and coached **5 senior software engineers** (code reviews, TDD practices under JUnit, automated build pipelines)."
+        ],
+        environment: "Java J2EE, Spring, Hibernate, Oracle 11g, PL/SQL, Talend ETL, JUnit, Eclipse RCP/SWT."
+      },
+      {
+        role: "Software & Systems Engineer",
+        company: "HR Team (EDF / Atos Worldgrid)",
+        location: "Grenoble, France",
+        dates: "10/2010 - 03/2011",
+        intro: "Design and optimization of critical high-throughput transactional services for the energy sector:",
+        bullets: [
+          "Engineered and tuned critical transactional J2EE web services (SOAP, WSDL, Spring, Hibernate) for energy distribution at **EDF**.",
+          "Authored technical architecture dossiers (DAT), integration test plans (JUnit), and ensured continuous operational support (MCO)."
+        ],
+        environment: "Java, J2EE, Servlets, WSDL, SOAP, Spring, Hibernate, Oracle, JUnit, Eclipse."
+      },
+      {
+        role: "R&D Software Engineer & Java Consultant",
+        company: "Steria",
+        location: "Grenoble / Lille, France",
+        dates: "04/2006 - 07/2010",
+        intro: "Strategic software architecture and engineering consultancy across tier-1 industrial clients:",
+        bullets: [
+          "**STMicroelectronics (Crolles 2)**: Developed critical J2EE services interfacing directly with semiconductor cleanroom manufacturing lines; technical English daily.",
+          "**Camaïeu**: Modernized and maintained real-time warehouse inventory and supply chain platforms (Spring, Hibernate, Oracle 10g, C3P0, EHCache).",
+          "**France Télécom & Schneider Electric**: Corrective and evolutionary maintenance of customer billing services and execution of industrial acceptance test plans."
+        ],
+        environment: "Java, J2EE, Servlets, JSP, Struts, Spring, Hibernate, Oracle 9i/10g, C3P0, EHCache, Quality Center, UML."
+      },
+      {
+        role: "Software Architect & Co-Founder",
+        company: "Pioneer Open Source R&D Projects",
+        location: "Grenoble / Geneva",
+        dates: "2002 - 2008",
+        intro: "Foundational open-source initiatives in symbolic computation, autonomous robotics, and distributed virtual engines:",
+        bullets: [
+          "**jRobotics.org (2007–2008)**: Co-founded and architected an open-source Java framework (+1,000 classes) for real-time robot control and 3D physics simulation (Java 5 multithreading, Java3D, TCP/IP).",
+          "**Scientific Computing & JSR-275 (2004–2007)**: Co-founded a major scientific Java library (+5,000 classes of computer algebra and dimensional analysis) in close alignment with Java Community Process standardization efforts (JSR-275: Units & Measures API).",
+          "**Digital Biosphere (2002–2003)**: Conceived a real-time distributed 3D virtual world engine (Java, JDO, SSL-encrypted UDP/TCP Multicast, VRML/X3D)."
+        ],
+        environment: "Java (JDK 1.1 to 5), JDO, Java3D, VRML/X3D, TCP/IP, UDP Multicast, SSL, Unix/Linux, Oracle, MySQL."
+      },
+      {
+        role: "R&D Assistant, Lecturer & Systems Administrator",
+        company: "TECFA — University of Geneva",
+        location: "Geneva, Switzerland",
+        dates: "1994 - 1999",
+        intro: "Pioneering R&D in cognitive science, educational software engineering, and campus-wide infrastructure:",
+        bullets: [
+          "R&D in cognitive computing and educational technologies: visual GUI design, artificial life simulations, and distributed 3D virtual worlds (VRML).",
+          "Taught post-graduate courses (DESS) in interactive multimedia software engineering and hypermedia development.",
+          "Administered a heterogeneous network of **over 80 servers and workstations** (Unix, Linux, SunOS, Novell Netware, Mac, Windows), ensuring security and managing pioneer internet/web services."
+        ],
+        environment: "Unix, Linux, SunOS, Solaris, C, C++, VRML, HTML, TCP/IP, Novell Netware."
+      }
+    ],
+    education_left: {
+      title: "Science & Computing Degrees",
+      items: [
+        { degree: "DEA (Master) Cognitive Science & AI", detail: "I.N.P.G Grenoble (1994) — Merit Scholar, Honors." },
+        { degree: "Cert. Neurosciences & DESS Psychology", detail: "University of Geneva (1997–1998)." },
+        { degree: "Master's (Maîtrise) Computer Science & Applied Maths", detail: "Univ. Joseph Fourier & UPMF Grenoble (1993)." }
+      ]
+    },
+    education_right: {
+      title: "Humanities, Research & Languages",
+      items: [
+        { degree: "Research Master 2 in History (Enhancement)", detail: "Univ. South Brittany (2025) — High Honors." },
+        { degree: "Bachelor's (L3) Sociology & Art History", detail: "Univ. of Toulouse & Grenoble (2010)." },
+        { degree: "Languages", detail: "**English C2 Bilingual** (TOEFL 267/300) | **French Native** | Spanish B2 | Italian B1" }
+      ]
+    },
+    expertise_left: {
+      title: "Management, Strategy & Transformation",
+      bullets: [
+        "**Technical Leadership & Business Vision**: Proven ability to articulate complex technical challenges to C-level executives and translate business goals into pragmatic, profitable architecture roadmaps.",
+        "**Enterprise Urbanization & Legacy De-risking**: Extensive track record in progressively modernizing legacy monoliths, establishing integration mediation layers (APIs, ETL, RPA) with zero operational disruption.",
+        "**Operational Excellence & Change Management**: Rigorous ROI culture, pragmatic Agile implementation, and empathetic mentorship elevating software engineering teams."
+      ]
+    },
+    expertise_right: {
+      title: "Architecture, AI & Engineering Discipline",
+      bullets: [
+        "**Engineering Rigor & Sovereignty**: Systematic application of modern software quality standards (TDD, >80% test coverage, continuous integration, decoupled clean architecture).",
+        "**Industrialization of Generative AI**: Operational mastery of multi-agent workflows, RAG pipelines, and LLM/SLM integration to automate business workflows and multiply developer velocity.",
+        "**High-Performance & FinOps**: Strict optimization of cloud infrastructure and inference costs, designing fault-tolerant high-availability architectures with compact memory footprints."
+      ]
+    }
+  }
+};
+
+/**
+ * Returns a compact index of all 18 projects in MASTER_TECHNICAL_PROJECTS for Stage 1 project selection.
+ */
+function getProjectCatalogIndex(lang = "fr") {
+  const isEn = (lang || "").toLowerCase().startsWith("en");
+  return Object.keys(MASTER_TECHNICAL_PROJECTS).map(k => {
+    const p = MASTER_TECHNICAL_PROJECTS[k];
+    const title = isEn ? p.titleEn : p.titleFr;
+    const summary = isEn ? p.summaryEn : p.summaryFr;
+    return `- "${k}": ${title} [${(p.tags || []).join(", ")}] — ${summary}`;
+  }).join("\n");
+}
+
+/**
+ * Returns full detailed entries for the selected project keys to feed into Stage 2 tailoring.
+ */
+function getProjectDetailsForPrompt(projectKeys, lang = "fr") {
+  const isEn = (lang || "").toLowerCase().startsWith("en");
+  const normalizedKeys = normalizeSelectedProjectKeys(projectKeys);
+  return normalizedKeys.map((k, idx) => {
+    const p = MASTER_TECHNICAL_PROJECTS[k];
+    const title = isEn ? p.titleEn : p.titleFr;
+    const summary = isEn ? p.summaryEn : p.summaryFr;
+    const details = isEn ? p.detailsEn : p.detailsFr;
+    return `### ${idx + 1}. [${k}] ${title}\nStack: ${(p.tags || []).join(" • ")}\nSummary: ${summary}\n${details}`;
+  }).join("\n\n");
+}
+
+/**
+ * Ensures we always have exactly 8 valid, deduplicated project keys from MASTER_TECHNICAL_PROJECTS.
+ */
+function normalizeSelectedProjectKeys(projectKeys) {
+  const valid = [];
+  const seen = new Set();
+  const candidates = Array.isArray(projectKeys) ? projectKeys : [];
+  candidates.forEach(rawKey => {
+    if (!rawKey) return;
+    const k = String(rawKey).toLowerCase().trim();
+    if (MASTER_TECHNICAL_PROJECTS[k] && !seen.has(k) && valid.length < 8) {
+      seen.add(k);
+      valid.push(k);
+    }
+  });
+  // Backfill with default flagship projects to guarantee 8 rich projects (4 per page)
+  DEFAULT_8_PROJECT_KEYS.forEach(k => {
+    if (!seen.has(k) && valid.length < 8) {
+      seen.add(k);
+      valid.push(k);
+    }
+  });
+  return valid;
+}
+
+/**
+ * Converts a MASTER_TECHNICAL_PROJECTS entry into a structured project card object.
+ */
+function projectEntryToCard(key, indexNum, lang = "fr") {
+  const isEn = (lang || "").toLowerCase().startsWith("en");
+  const p = MASTER_TECHNICAL_PROJECTS[key];
+  if (!p) return null;
+  const rawTitle = isEn ? p.titleEn : p.titleFr;
+  // Remove trailing year in parens if present to keep card headers crisp like the Typst reference
+  const cleanTitle = rawTitle.replace(/\s*\(\d{4}(?:-\d{4})?\)\s*$/, "").trim();
+  const rawDetails = (isEn ? p.detailsEn : p.detailsFr) || "";
+  const bullets = rawDetails
+    .split("\n")
+    .map(l => l.trim().replace(/^[-*•]\s*/, ""))
+    .filter(Boolean);
+  return {
+    title: `${indexNum}. ${cleanTitle}`,
+    stack: p.tags || [],
+    summary: isEn ? p.summaryEn : p.summaryFr,
+    bullets: bullets
+  };
+}
+
+/**
+ * Builds a complete, verified structured technical_brief object from selected project keys.
+ */
+function buildStructuredTechnicalBrief(projectKeys, lang = "fr", targetTitle = null) {
+  const isEn = (lang || "").toLowerCase().startsWith("en");
+  const base = isEn ? GOLD_STANDARD_CV_DATA.en : GOLD_STANDARD_CV_DATA.fr;
+  const keys = normalizeSelectedProjectKeys(projectKeys);
+  const part1 = keys.slice(0, 4).map((k, i) => projectEntryToCard(k, i + 1, lang)).filter(Boolean);
+  const part2 = keys.slice(4, 8).map((k, i) => projectEntryToCard(k, i + 5, lang)).filter(Boolean);
+
+  return {
+    subtitle: isEn
+      ? "COMPLEX SYSTEMS, DIGITAL TRANSFORMATION & SOFTWARE ENGINEERING"
+      : "SYSTÈMES COMPLEXES, TRANSFORMATION DIGITALE & INGÉNIERIE LOGICIELLE",
+    scope: isEn
+      ? "This dossier presents a curated portfolio of landmark projects illustrating the ability to **architect enduring software systems, steer high-stakes digital transformations, and industrialize next-generation agentic AI**. These achievements materialize the synergy between executive architectural vision and rigorous hands-on engineering execution."
+      : "Cette note présente une sélection de projets majeurs démontrant la capacité à **concevoir des architectures logicielles pérennes, à piloter la transformation digitale des processus métiers et à industrialiser l'IA de nouvelle génération**. Ces réalisations concrétisent l'alliance entre vision managériale amont et rigueur d'ingénierie logicielle hands-on.",
+    projects_part1: part1,
+    projects_part2: part2,
+    expertise_left: base.expertise_left,
+    expertise_right: base.expertise_right
+  };
+}
+
+/**
+ * Guarantees 100% completeness, density, and structure for any LLM-generated structured dossier.
+ * Backfills missing experiences, education columns, or project cards from verified GOLD_STANDARD_CV_DATA.
+ */
+function enrichDossierDefaults(dossier, lang = "fr", selectedProjectKeys = null, targetTitle = null) {
+  const isEn = (lang || "").toLowerCase().startsWith("en");
+  const base = isEn ? GOLD_STANDARD_CV_DATA.en : GOLD_STANDARD_CV_DATA.fr;
+  const fallbackBrief = buildStructuredTechnicalBrief(selectedProjectKeys, lang, targetTitle);
+  const src = (dossier && typeof dossier === "object") ? dossier : {};
+
+  // Deep-safe merge with high-density guarantees
+  const out = {
+    language: isEn ? "en" : "fr",
+    headline: (src.headline && src.headline.trim().length > 5) ? src.headline.trim() : (targetTitle ? targetTitle.toUpperCase() : base.headline),
+    executive_summary: (src.executive_summary && src.executive_summary.trim().length > 80) ? src.executive_summary.trim() : base.executive_summary,
+    competency_pillars: (Array.isArray(src.competency_pillars) && src.competency_pillars.length === 3 && src.competency_pillars.every(p => p && p.title && Array.isArray(p.bullets) && p.bullets.length >= 3))
+      ? src.competency_pillars
+      : base.competency_pillars,
+    experiences_page1: (Array.isArray(src.experiences_page1) && src.experiences_page1.length >= 3)
+      ? src.experiences_page1
+      : base.experiences_page1,
+    experiences_page2: (Array.isArray(src.experiences_page2) && src.experiences_page2.length >= 4)
+      ? src.experiences_page2
+      : base.experiences_page2,
+    education_left: (src.education_left && Array.isArray(src.education_left.items) && src.education_left.items.length >= 2)
+      ? src.education_left
+      : base.education_left,
+    education_right: (src.education_right && Array.isArray(src.education_right.items) && src.education_right.items.length >= 2)
+      ? src.education_right
+      : base.education_right,
+    technical_brief: {
+      subtitle: (src.technical_brief && src.technical_brief.subtitle) ? src.technical_brief.subtitle : fallbackBrief.subtitle,
+      scope: (src.technical_brief && src.technical_brief.scope && src.technical_brief.scope.length > 60) ? src.technical_brief.scope : fallbackBrief.scope,
+      projects_part1: (src.technical_brief && Array.isArray(src.technical_brief.projects_part1) && src.technical_brief.projects_part1.length >= 4)
+        ? src.technical_brief.projects_part1.slice(0, 4)
+        : fallbackBrief.projects_part1,
+      projects_part2: (src.technical_brief && Array.isArray(src.technical_brief.projects_part2) && src.technical_brief.projects_part2.length >= 4)
+        ? src.technical_brief.projects_part2.slice(0, 4)
+        : fallbackBrief.projects_part2,
+      expertise_left: (src.technical_brief && src.technical_brief.expertise_left && Array.isArray(src.technical_brief.expertise_left.bullets) && src.technical_brief.expertise_left.bullets.length >= 2)
+        ? src.technical_brief.expertise_left
+        : fallbackBrief.expertise_left,
+      expertise_right: (src.technical_brief && src.technical_brief.expertise_right && Array.isArray(src.technical_brief.expertise_right.bullets) && src.technical_brief.expertise_right.bullets.length >= 2)
+        ? src.technical_brief.expertise_right
+        : fallbackBrief.expertise_right
+    }
+  };
+
+  // Ensure every project card has numbered title & non-empty bullets
+  out.technical_brief.projects_part1.forEach((p, i) => {
+    if (!/^\d+\.\s/.test(p.title || "")) p.title = `${i + 1}. ${p.title || ""}`;
+  });
+  out.technical_brief.projects_part2.forEach((p, i) => {
+    if (!/^\d+\.\s/.test(p.title || "")) p.title = `${i + 5}. ${p.title || ""}`;
+  });
+
+  // Programmatic JScience -> Episteme shield across entire JSON
+  const cleanedStr = JSON.stringify(out).replace(/jscience/gi, "Episteme");
+  return JSON.parse(cleanedStr);
+}
+

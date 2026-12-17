@@ -4,6 +4,7 @@
 # Allow only these specific Apps Script source files
 !Code.gs
 !Profile.gs
+!Renderer.gs
 !Secrets.gs
 !Debug.gs
 !appsscript.json

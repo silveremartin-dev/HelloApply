@@ -27,8 +27,10 @@ const OUTPUT_FOLDER_NAME = "output";
 const TRACKING_SHEET_NAME = 'Suivi_Candidatures';
 const TRACKING_TAB_NAME = 'Suivi candidatures';
 const MANUAL_JOBS_SHEET_NAME = 'Offres Manuelles';
-const MIN_MATCH_SCORE = 75; 
+const MIN_MATCH_SCORE = 75;
 const MAX_GENERATIONS_PER_RUN = 3; // Prevent timeout & API exhaustion by processing at most 3 jobs in a single run
+const GEMINI_FAST_MODEL = "gemini-3.1-flash-lite"; // Fast screening, metadata extraction, Letter & Memo
+const GEMINI_DOSSIER_MODEL = "gemini-2.5-flash";    // High-density 4-page Executive CV + Technical Brief (falls back to GEMINI_FAST_MODEL)
 
 /**
  * Main Entry Point
@@ -261,22 +263,25 @@ function analyzeAndTailor(context, masterCV, cvTemplateText, letterTemplateText,
   const dateFr = `${CANDIDATE_PROFILE.city}, le ${now.getDate()} ${monthsFr[now.getMonth()]} ${now.getFullYear()}`;
   const dateEn = `${CANDIDATE_PROFILE.city}, ${monthsEn[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
 
+  const projectCatalogIndex = (typeof getProjectCatalogIndex === "function") ? getProjectCatalogIndex("en") : "";
+
   const prompt = `
-    TASK: You are an expert AI sourcing agent and technical ghostwriter. Your objective is to perform an asymmetric application for a highly senior profile.
-    You will systematically generate FOUR distinct documents in the returned JSON object, and extract five precise meta-fields from the job description:
+    TASK: You are an expert AI sourcing agent and technical ghostwriter. Your objective is to perform Stage 1 screening and asymmetric application drafting for a highly senior profile (30+ years experience).
+    Extract five precise meta-fields from the job description:
     - 'contract_type': e.g., "CDI", "CDD", "Freelance", or "?" if you cannot extract the information.
     - 'location': e.g., "${CANDIDATE_PROFILE.city}", "Paris", or "?" if you cannot extract the information.
     - 'is_in_morbihan': true or false. Determine if the office/location of the job is situated within the candidate's home region/department (${CANDIDATE_PROFILE.department || "56"}) in France.
     - 'workplace_setting': e.g., "Full remote", "Hybride / Télétravail partiel", "Présentiel", or "?" if you cannot extract the information. CRITICAL: Analyze the entire description text carefully, not just the job title, as remote availability is often mentioned only in the description body.
     - 'salary': e.g., "45 000 €", "55 k€", or "?" if you cannot extract the information.
-    
-    You will return all of this in the JSON structure at the bottom.
 
-    You will systematically generate FOUR distinct documents in the returned JSON object:
-    1. A tailored dynamic CV ('cv_markdown') positioned as an "Index of Executable Proofs of Work".
-    2. A traditional, premium Cover Letter ('letter_markdown') following the "You, Me, Us" narrative structure and formal styling.
-    3. A peer-to-peer Technical Architecture Memo ('memo_markdown') targeting the company's core bottlenecks.
-    4. A tailored Technical Realization Note ('technical_note_markdown') acting as a specialized technical brief selecting 1 or 2 (maximum 3) relevant projects from the candidate's portfolio.
+    If decision = "Postuler", you will ALSO generate in this JSON response:
+    1. 'selected_project_keys': An array of EXACTLY 8 project keys selected from the 18-project catalog below, ordered from MOST relevant (#1) to 8th most relevant (#8) for this specific job offer.
+    2. 'letter_markdown': A traditional, premium Cover Letter following the "You, Me, Us" narrative structure and formal styling.
+    3. 'memo_markdown': A peer-to-peer Technical Architecture Memo targeting the company's core bottlenecks.
+    (Note: The full 4-page Executive CV + Technical Background Brief will be generated in Stage 2 with dedicated token budget using your 'selected_project_keys'.)
+
+    18-PROJECT PORTFOLIO CATALOG (PICK EXACTLY 8 KEYS FOR 'selected_project_keys'):
+    ${projectCatalogIndex}
 
     JOB DESCRIPTION:
     ${context}
@@ -291,15 +296,15 @@ function analyzeAndTailor(context, masterCV, cvTemplateText, letterTemplateText,
     ${numericId}
     
     CRITICAL FALLBACK & CONTEXT ALIGNMENT:
-    If the JOB DESCRIPTION above is a multi-job email body (fallback context), you MUST locate the specific job posting matching the TARGET JOB URL or associated with the EXPECTED JOB ID or NUMERIC ID (matching any links containing the sub-strings '\${jobId}' or '\${numericId}'). You are strictly prohibited from evaluating, scoring, or generating documents for any other job posting in the text. All extracted details (position, company, description, match reasoning) MUST align exclusively with the single job posting linked to this TARGET JOB URL / EXPECTED JOB ID / NUMERIC ID.
+    If the JOB DESCRIPTION above is a multi-job email body (fallback context), you MUST locate the specific job posting matching the TARGET JOB URL or associated with the EXPECTED JOB ID or NUMERIC ID (matching any links containing the sub-strings '${jobId}' or '${numericId}'). You are strictly prohibited from evaluating, scoring, or generating documents for any other job posting in the text. All extracted details (position, company, description, match reasoning) MUST align exclusively with the single job posting linked to this TARGET JOB URL / EXPECTED JOB ID / NUMERIC ID.
     
     MASTER CV / SOURCE KNOWLEDGE (THE ONLY SOURCE OF TRUTH):
     ${masterCV}
     
-    CRITICAL INSTRUCTIONS FOR TRIPLE-DOCUMENT WRITING:
+    CRITICAL INSTRUCTIONS:
     0. INPUT VALIDATION & RESTRICTIVENESS:
        ${forceApply ? `
-       - CRITICAL MANDATORY INSTRUCTION: The candidate has manually requested to apply for this job. You MUST set decision = "Postuler", calculate an adequation score (0-100), and ALWAYS generate all THREE complete tailored documents ('cv_markdown', 'letter_markdown', 'memo_markdown') highlighting the candidate's strongest transferable skills and assets for this target role. DO NOT skip document generation.
+       - CRITICAL MANDATORY INSTRUCTION: The candidate has manually requested to apply for this job. You MUST set decision = "Postuler", calculate an adequation score (0-100), select 8 relevant project keys, and ALWAYS generate complete tailored 'letter_markdown' and 'memo_markdown' highlighting the candidate's strongest transferable skills and assets for this target role.
        ` : `
        - CRITICAL: If the specific Company Name or Job Title cannot be found in the description (e.g. if it's an auth wall, empty, or generic boilerplate), you MUST set Score = 0 and Decision = "Ignorer". DO NOT invent a job title like "Not specified". DO NOT generate documents.
        - LOCATION FILTER: The candidate is based in ${CANDIDATE_PROFILE.location}. If the job is 'Présentiel' (on-site) or 'Hybride' (hybrid), the location/commune MUST be in the candidate's home region/department (${CANDIDATE_PROFILE.department || "56"}). If the city is NOT in this department (e.g. Paris, Rennes, Nantes, Brest, Villeurbanne), you MUST set Score = 0 and Decision = "Ignorer".
@@ -308,230 +313,70 @@ function analyzeAndTailor(context, masterCV, cvTemplateText, letterTemplateText,
        `}
        
     1. LANGUAGE DETECTION & CONSISTENCY (ABSOLUTE MANDATORY PRIORITY):
-        - Detect the native language of the job description (usually English or French).
-        - CRITICAL RULE: If the job description is in English, ALL FOUR generated documents ('cv_markdown', 'letter_markdown', 'memo_markdown', 'technical_note_markdown') MUST be written 100% ENTIRELY IN ENGLISH. 
-          * This means you MUST fully translate the French Master CV (headings, job titles, achievements, responsibilities, locations, and dates) into premium, high-level corporate English! 
-          * Absolutely NO French words should remain in the generated documents (e.g., change "Compétences clés" to "Core Competencies", "Expériences professionnelles" to "Professional Experience", "Formation & Langues" to "Education & Languages", "Présent" to "Present", "le" in dates to "${dateEn}").
-          * The greetings and Recipient in the Cover Letter MUST be in English: "Attention: Hiring Team - [Company Name]" (or "Attention: Hiring Manager - [Company Name]"), greeting MUST be "Dear Hiring Manager,".
-          * The closing salutation in the Cover Letter MUST be in English: "Sincerely," (or "Yours sincerely,"). NEVER mix French greetings ("Madame, Monsieur,") or French closings ("Je vous prie d'agréer...") in English documents!
-        - If the job description is in French, ALL documents MUST be written 100% entirely in French.
-          * The date block MUST be in French: "${dateFr}".
-          * The recipient MUST be: "À l'attention du Responsable du Recrutement - [Company Name]".
-          * The greeting MUST be: "Madame, Monsieur,".
-          * The closing salutation MUST be: "Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.". NEVER mix English greetings or closings in French documents!
+        - Detect the native language of the job description (usually English "en" or French "fr").
+        - CRITICAL RULE: If the job description is in English, BOTH generated documents ('letter_markdown', 'memo_markdown') MUST be written 100% ENTIRELY IN ENGLISH.
+          * The date line MUST be "${dateEn}".
+          * The recipient in the Cover Letter MUST be "Attention: Hiring Team - [Company Name]" (or "Attention: Hiring Manager - [Company Name]"), greeting MUST be "Dear Hiring Manager,".
+          * The closing salutation MUST be "Sincerely," (or "Yours sincerely,"). NEVER mix French greetings or closings in English documents!
+        - If the job description is in French, BOTH documents MUST be written 100% entirely in French.
+          * The date line MUST be "${dateFr}".
+          * The recipient MUST be "À l'attention du Responsable du Recrutement - [Company Name]".
+          * The greeting MUST be "Madame, Monsieur,".
+          * The closing salutation MUST be "Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.". NEVER mix English greetings or closings in French documents!
         
-     1.5. EXECUTIVE WRITING STYLE & 4-PAGE DOSSIER BLUEPRINT (2 PAGES CV + 2 PAGES MEMO):
-        - Emulate the high-impact, prestigious executive tone of the 4-page reference documents (2 pages CV + 2 pages Technical Realization Note / Memo).
-        - Write rich, strategic, and metric-heavy bullet points and summaries from the Master CV details. Do not write short or generic bullet points.
-        - DYNAMIC ADAPTATION (CRITICAL): The tone reference examples below illustrate the structural density, depth, and formatting expected for a 2-page CV. They are NOT to be copied word-for-word. You are NOT required to use the same experiences, the same GitHub projects, the same keywords, or the same emphasis. The objective is simply to use more space (2 full pages of CV and 2 full pages of technical memo: "Deux pages de CV, deux pages de mémo. C'est tout, pas plus.") to present the candidate in the most compelling, complete, and tailored manner for the target job offer.
-        
-     <tone_reference_only_do_not_copy>
-     [TONE & DENSITY REFERENCE CV - FRENCH]:
-     ${TONE_REFERENCE_CV_EXAMPLE}
-
-     [TONE & DENSITY REFERENCE CV - ENGLISH]:
-     ${TONE_REFERENCE_CV_EXAMPLE_EN}
-     </tone_reference_only_do_not_copy>
-     
-     CRITICAL BLUEPRINT RULE: The candidate's standard production dossier is a cohesive 4-PAGE DOSSIER composed of:
-     - Pages 1 & 2: The tailored 2-page ATS CV ('cv_markdown') (~900 to 1,200 words, calibrated to fill exactly 2 pages).
-     - Pages 3 & 4: The 2-page Technical Realization Memo ('technical_note_markdown') (~800 to 1,100 words, calibrated to fill exactly 2 pages, with '---pagebreak---' separating Page 3 and Page 4).
-     Total: Exactly 4 pages (2 pages CV + 2 pages memo). No more, no less.
-     ========================================================================
-        
-     2. THE TRADITIONAL COVER LETTER ('letter_markdown'):
-        - Follow strict language purity with zero language contamination:
-          * SENDER BLOCK at the absolute top of the letter:
-            ${CANDIDATE_PROFILE.fullName}
-            [Target Position Title matching the CV in target language]
-            ${CANDIDATE_PROFILE.city} | ${CANDIDATE_PROFILE.phone} | ${CANDIDATE_PROFILE.email}
-            LinkedIn: ${CANDIDATE_PROFILE.linkedinUrl}
-            GitHub: ${CANDIDATE_PROFILE.githubUrl}
-          * A blank line, then the DATE LINE:
-            - If English: "${dateEn}"
-            - If French: "${dateFr}"
-          * RECIPIENT BLOCK:
-            - If English: "Attention: Hiring Team - [Company Name]" (or "Attention: Hiring Manager - [Company Name]")
-            - If French: "À l'attention du Responsable du Recrutement - [Company Name]"
-          * SUBJECT LINE:
-            - If English: "## **Subject: Application for the position of [Target Position]**"
-            - If French: "## **Objet : Candidature au poste de [Poste Cible]**"
-          * FORMAL GREETING:
-            - If English: "Dear Hiring Manager," (or "Dear Hiring Team,") — STRICTLY FORBIDDEN TO USE "Madame, Monsieur," IN ENGLISH!
-            - If French: "Madame, Monsieur," — STRICTEMENT INTERDIT D'UTILISER DES FORMULES ANGLAISES EN FRANÇAIS !
-          * NARRATIVE: Clean "You, Me, Us" narrative structure (written 100% in the target language):
-            - You: Deep understanding of their business context, technical environment, and structural challenges.
-            - Me: Authority linking directly to candidate's elite projects (Episteme, SwarmForge, Ether, OpenPrimer, Praxis, JRobotics, Volumen, Nisaba, ArtStylometry, or Google Antigravity).
-            - Us: Immediate high-value synergy and technical collaboration.
-          * FORMAL CLOSING SALUTATION:
-            - If English: "Sincerely," (or "Yours sincerely," / "Best regards,") — STRICTLY FORBIDDEN TO WRITE "Je vous prie d'agréer..." IN AN ENGLISH LETTER!
-            - If French: "Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées."
-          * SIGN-OFF: "${CANDIDATE_PROFILE.fullName}."
-          
-     3. THE PEER-TO-PEER TECHNICAL ARCHITECTURE MEMO ('memo_markdown'):
-        - Replaces traditional cover letter subordination with an elite, peer-to-peer technical architecture memo / flash audit addressed directly to the CTO/CEO.
-        - **ABSOLUTE HEADER REQUIREMENT**: The very first block of text in "memo_markdown" must be the raw header block below, with absolutely no greetings, and no subordination formulas ("À l'attention de..."). It must be at the absolute top of the document:
-            ${CANDIDATE_PROFILE.fullName}
-            [Target Position Title matching the CV in target language]
-            ${CANDIDATE_PROFILE.city} | ${CANDIDATE_PROFILE.phone} | ${CANDIDATE_PROFILE.email}
-            LinkedIn: ${CANDIDATE_PROFILE.linkedinUrl}
-            GitHub: ${CANDIDATE_PROFILE.githubUrl}
-        - A blank line, then the DATE LINE:
-            - If English: "${dateEn}"
-            - If French: "${dateFr}"
-        - Immediately following the date line, write the SUBJECT LINE:
-            - If English: "## **Architecture Memo: [Identify the core technical challenge or bottleneck implicitly described in the job offer]**"
-            - If French: "## **Mémo d'Architecture : [Identifier le défi technique ou goulot d'étranglement central]**"
-        - Under no circumstances should you prepend any subordination formulas like "À l'attention de..." or traditional greetings like "Madame, Monsieur," / "Dear Hiring Manager,". Keep it strictly peer-to-peer, professional, and authoritative.
-        - The core content of the Memo must feature:
-          - **The Hook (Le Diagnostic):** Start by dissecting their technical environment based on the offer. Point out the likely friction points (e.g., legacy debt, scaling LLMs in production, CI/CD bottlenecks).
-          - **The Proposition:** Propose a high-level architectural posture to solve it.
-          - **The Proof of Work (CRITICAL):** Explicitly link their bottleneck to the candidate's tangible, production-ready assets (Episteme, SwarmForge, Ether, OpenPrimer, Praxis, JRobotics, Volumen, Nisaba, ArtStylometry, or Google Antigravity).
-          - **The Call to Action (CTA):** Close assertively (e.g., "Je vous propose d'auditer cette architecture lors d'un premier échange technique." in French, or "I would welcome the opportunity to discuss and audit this architecture during a technical exchange." in English).
-          - **Sign-off:** "${CANDIDATE_PROFILE.fullName}."
-
-     4. THE CV AS AN INDEX ('cv_markdown'):
-        - Use "### " for job titles/companies or sub-sections.
-        - Maintain strict Markdown formatting: "# " for name, normal paragraphs for contact info, "## [TARGET POSITION]" for the dynamic title.
-        - Contact info must include exactly these lines without any bullet points:
+    2. THE TRADITIONAL COVER LETTER ('letter_markdown'):
+        - SENDER BLOCK at the absolute top:
+          ${CANDIDATE_PROFILE.fullName}
+          [Target Position Title in target language]
           ${CANDIDATE_PROFILE.city} | ${CANDIDATE_PROFILE.phone} | ${CANDIDATE_PROFILE.email}
           LinkedIn: ${CANDIDATE_PROFILE.linkedinUrl}
           GitHub: ${CANDIDATE_PROFILE.githubUrl}
-        - **STRUCTURE OF THE 2-PAGE CV (NEVER SKIP ANY SECTION)**:
-          1. Header ("# ${CANDIDATE_PROFILE.fullName.toUpperCase()}", contact lines, "## [TARGET POSITION]", and a rich 4-6 line Executive Summary tailored to the job).
-          2. "## PILIERS D'EXPERTISE & COMPÉTENCES CLÉS" (in French) or "## CORE COMPETENCY PILLARS" (in English) — 3 structured pillars tailored to the target role (e.g. Direction & Transformation / Management, Architecture Systèmes & IA, Ingénierie Logicielle & Delivery).
-          3. "## EXPÉRIENCES PROFESSIONNELLES" (in French) or "## PROFESSIONAL EXPERIENCE" (in English):
-             * DYNAMIC & TAILORED SELECTION: Dynamically select, prioritize, and articulate experiences from the Master CV that best demonstrate fitness for the target role.
-             * You have complete freedom to choose which experiences to emphasize, which achievements to highlight, and which keywords to foreground depending on the offer, while keeping dates, titles, and company names strictly truthful to the masterCV.
-             * Calibrate the number of roles and level of detail so that the CV comfortably fills TWO FULL PAGES (typically 5 to 7 detailed experiences, balancing recent flagship roles with foundational milestones to showcase senior leadership and architectural depth).
-             * For each role, provide:
-               - Standard title line: \`### [Job Title] — [Company] | [Location] | [Dates]\`
-               - Rich bullet points highlighting strategic projects, quantified business/technical metrics, leadership responsibilities, and architecture achievements.
-               - An explicit \`**Environnement technique :**\` (in French) or \`**Technical Environment:**\` (in English) listing the stack, tools, and methodologies.
-             * NO HALLUCINATION: Always respect the truthful dates, company names, and core facts from the Master CV.
-          4. "## ENVIRONNEMENT TECHNIQUE" (in French) or "## TECHNICAL ENVIRONMENT" (in English) — Synthetic global overview across Languages, AI & Agentic Architectures, Frameworks & HPC, Databases & Big Data, Cloud & DevOps, Methodologies.
-          5. "## FORMATION & LANGUES" (in French) or "## EDUCATION & LANGUAGES" (in English) — Full multidisciplinary academic credentials (AI/Cognitive Sciences, Computer Science, History research, Human sciences) and Languages (English C2 bilingual, French C2 native, Spanish B2, Italian B1).
-        - **PAGE BUDGET (EXACTLY 2 FULL PAGES)**: Take full advantage of the 2-page space to present a thorough, authoritative profile without condensing into 1 page and without overflowing into page 3.
-        
-     5. THE TAILORED TECHNICAL REALIZATION NOTE / MEMO ('technical_note_markdown'):
-        - Represents Pages 3 & 4 of the candidate's 4-page dossier (a 2-page technical deep-dive / memo).
-        - DYNAMIC PROJECT SELECTION:
-          * You have full freedom to select whichever projects from the candidate's portfolio (e.g. OpenPrimer, Episteme, SwarmForge, Ether, NexusLayer, Praxis, Volumen, JRobotics, HelloApply, Nisaba, ArtStylometry, Google Antigravity, etc.) best address the technical requirements, architecture, and domain challenges of the job offer.
-          * Do NOT feel obliged to pick the same projects every time—tailor the selection dynamically!
-        - TWO-PAGE STRUCTURE WITH PAGEBREAK:
-          * PAGE 3 (PART 1): Header, strategic framing, and the first set of selected flagship projects (typically 2 to 4 projects).
-          * '---pagebreak---' separator between Page 3 and Page 4.
-          * PAGE 4 (PART 2): The second set of selected flagship projects (typically 2 to 4 projects), followed by the dual-pillar "Synthèse de Valeur Ajoutée pour Votre Organisation" (or "Cross-Functional Expertise Deliverable to Your Organization") and closing call-to-action.
-        - Markdown Structure for 'technical_note_markdown' (STRICTLY MATCH TARGET LANGUAGE):
-          * IF LANGUAGE IS FRENCH ("fr"):
-            # ${CANDIDATE_PROFILE.fullName.toUpperCase()}
-            ${CANDIDATE_PROFILE.location} | ${CANDIDATE_PROFILE.phone} | ${CANDIDATE_PROFILE.email}
-            LinkedIn: ${CANDIDATE_PROFILE.linkedinUrl} | GitHub: ${CANDIDATE_PROFILE.githubUrl}
+        - Blank line, then DATE LINE ("${dateEn}" or "${dateFr}").
+        - RECIPIENT BLOCK, then SUBJECT LINE ("## **Subject: Application for the position of [Target Position]**" or "## **Objet : Candidature au poste de [Poste Cible]**").
+        - FORMAL GREETING, then rich "You, Me, Us" narrative linking directly to the candidate's strongest selected projects (Episteme, SwarmForge, Ether, OpenPrimer, Praxis, Volumen, NexusLayer, HelloApply, Google Antigravity).
+        - FORMAL CLOSING SALUTATION + SIGN-OFF ("${CANDIDATE_PROFILE.fullName}.").
+          
+    3. THE PEER-TO-PEER TECHNICAL ARCHITECTURE MEMO ('memo_markdown'):
+        - Elite peer-to-peer flash audit addressed directly to the CTO/CEO — NO subordination formulas ("À l'attention de...") and NO traditional greetings ("Madame, Monsieur," / "Dear Hiring Manager,").
+        - Exact top header block (same 5 lines as above), blank line, DATE LINE, then SUBJECT LINE:
+          - English: "## **Architecture Memo: [Core technical challenge or bottleneck]**"
+          - French: "## **Mémo d'Architecture : [Défi technique ou goulot d'étranglement central]**"
+        - Structured sections: The Hook / Diagnostic, The Architectural Proposition, The Proof of Work (citing concrete selected projects with real metrics), Assertive Call to Action, Sign-off ("${CANDIDATE_PROFILE.fullName}.").
 
-            ## NOTE DE RÉALISATION TECHNIQUE & PORTFOLIO PROJETS
-            **SYSTÈMES COMPLEXES, TRANSFORMATION DIGITALE & INGÉNIERIE LOGICIELLE**
-            Dossier technique de référence destiné aux Directions Générales, Directeurs Techniques (CTO) et Recruteurs
-            Candidat : **${CANDIDATE_PROFILE.fullName}** – [Target Position Title]
+    4. STRICT BANNING OF "JScience" (OR "Jscience"):
+        - Never mention JScience. Always reference **"Episteme"** (450,000+ lines of Java 25/Rust scientific computing), **"SwarmForge"**, or **"Ether"**.
 
-            > **Cadrage Stratégique & Opérationnel :** Cette note présente une sélection de projets majeurs démontrant la capacité à concevoir des architectures logicielles pérennes, à piloter la transformation digitale des processus métiers et à industrialiser l'IA de nouvelle génération.
-
-            ## SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 1)
-            [Selected Projects for Page 1 with Stack, Summary, and rich bullets]
-
-            ---pagebreak---
-
-            ## SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 2)
-            [Selected Projects for Page 2 with Stack, Summary, and rich bullets]
-
-            ## SYNTHÈSE DE VALEUR AJOUTÉE POUR VOTRE ORGANISATION
-            ### Management, Stratégie & Transformation
-            - **Leadership Technique & Vision Métier** : ...
-            - **Urbanisation du SI & Dé-risquage du Legacy** : ...
-            - **Excellence Opérationnelle & Conduite du Changement** : ...
-
-            ### Architecture, IA & Qualité d'Ingénierie
-            - **Rigueur d'Ingénierie & Souveraineté** : ...
-            - **Industrialisation de l'IA Générative** : ...
-            - **Haute Performance & FinOps** : ...
-
-            *Dossier complet, références détaillées, dépôts de code source et démonstrations interactives disponibles sur demande.*
-
-          * IF LANGUAGE IS ENGLISH ("en"):
-            # ${CANDIDATE_PROFILE.fullName.toUpperCase()}
-            ${CANDIDATE_PROFILE.location} | ${CANDIDATE_PROFILE.phoneInt || CANDIDATE_PROFILE.phone} | ${CANDIDATE_PROFILE.email}
-            LinkedIn: ${CANDIDATE_PROFILE.linkedinUrl} | GitHub: ${CANDIDATE_PROFILE.githubUrl}
-
-            ## TECHNICAL BACKGROUND BRIEF & PROJECT PORTFOLIO
-            **COMPLEX SYSTEMS, DIGITAL TRANSFORMATION & SOFTWARE ENGINEERING**
-            Technical Dossier for the attention of Executive Boards, Chief Technology Officers (CTO) and Recruiters
-            Candidate: **${CANDIDATE_PROFILE.fullName}** – [Target Position Title]
-
-            > **Strategic & Operational Scope:** This dossier presents a curated portfolio of landmark projects illustrating the ability to architect enduring software systems, steer high-stakes digital transformations, and industrialize next-generation agentic AI.
-
-            ## SELECTED LANDMARK ENGINEERING PROJECTS (PART 1)
-            [Selected Projects for Page 1 with Stack, Summary, and rich bullets]
-
-            ---pagebreak---
-
-            ## SELECTED LANDMARK ENGINEERING PROJECTS (PART 2)
-            [Selected Projects for Page 2 with Stack, Summary, and rich bullets]
-
-            ## CROSS-FUNCTIONAL EXPERTISE DELIVERABLE TO YOUR ORGANIZATION
-            ### Management, Strategy & Transformation
-            - **Technical Leadership & Business Vision**: ...
-            - **Enterprise Urbanization & Legacy De-risking**: ...
-            - **Operational Excellence & Change Management**: ...
-
-            ### Architecture, AI & Engineering Discipline
-            - **Engineering Rigor & Sovereignty**: ...
-            - **Industrialization of Generative AI**: ...
-            - **High-Performance & FinOps**: ...
-
-            *Complete portfolio, references, source code repositories, and interactive demos available upon request.*
-        
-     6. STRICT BANNING OF "JScience" (OR "Jscience"):
-        - Do not ever mention JScience or any legacy projects in the CV, Cover Letter, Memo, or Technical Note.
-        - If the job involves scientific or distributed computing, exclusively reference the modern successor **"Episteme"** (developed 2025-2026, 450,000+ lines of scientific/distributed Java framework), **"SwarmForge"** (150,000+ lines, massive multi-agent simulation) or **"Ether"** (150,000+ lines, distributed cliodynamics engine).
-        - If JScience is found in the "masterCV" source, dynamically translate/rename it to **"Episteme"**.
-
-     7. JSON STRUCTURE:
-     Return JSON only:
+    5. JSON STRUCTURE (Return valid JSON only):
      {
        "company": "Real Company Name",
        "position": "Exact Job Title",
        "score": 0-100,
-       "reasoning": "Technical justification of why the candidate's specific PoW (Episteme, SwarmForge, Ether, JRobotics, Antigravity, etc.) solves their architectural problem.",
+       "reasoning": "Technical justification of why the candidate's specific PoW solves their architectural problem.",
        "decision": "Postuler" or "Ignorer",
-       "contract_type": "CDI", // or other type, or "?" if not found
-       "location": "Lorient", // or other city, or "?" if not found
-       "is_in_morbihan": true, // or false. Determine if the office/commune is in the Morbihan department (56).
-       "workplace_setting": "Full remote", // or "Hybride / Télétravail partiel", "Présentiel", or "?" if not found
-       "salary": "Salary string (e.g. 55k€, 45-50 k€) or '?' if not found",
+       "contract_type": "CDI",
+       "location": "Lorient",
+       "is_in_morbihan": true,
+       "workplace_setting": "Full remote",
+       "salary": "Salary string or '?'",
        "job_description_clean": "Cleaned job description in plain text...",
        "language": "en" or "fr",
-       "cv_markdown": "Full CV tailored as an authoritative index of technical assets...",
-       "letter_markdown": "The traditional Cover Letter following the premium You-Me-Us structure...",
-       "memo_markdown": "The peer-to-peer Technical Architecture Memo...",
-       "technical_note_markdown": "The tailored 2-page Technical Realization Memo structured across 2 pages with '---pagebreak---' selecting relevant flagship projects and concluding with strategic value synthesis..."
+       "selected_project_keys": ["episteme", "openprimer", "swarmforge", "ether", "helloapply", "nexuslayer", "praxis", "volumen"],
+       "letter_markdown": "Full Cover Letter...",
+       "memo_markdown": "Full Technical Architecture Memo..."
      }
   `;
   
-  let result = callGemini(prompt);
+  let result = callGemini(prompt, { model: GEMINI_FAST_MODEL, maxOutputTokens: 8192, temperature: 0.25 });
   if (result) {
     if (result.score !== undefined) {
       let sc = parseFloat(result.score);
       if (!isNaN(sc)) {
-        if (sc <= 1.0) {
-          result.score = Math.round(sc * 100);
-        } else {
-          result.score = Math.round(sc);
-        }
+        result.score = (sc <= 1.0) ? Math.round(sc * 100) : Math.round(sc);
       }
     }
-    const fields = ['cv_markdown', 'letter_markdown', 'memo_markdown', 'technical_note_markdown'];
+    const fields = ['letter_markdown', 'memo_markdown'];
     fields.forEach(field => {
       if (result[field]) {
-        // Robust programmatic shield to replace JScience with Episteme (case-insensitive)
         result[field] = result[field].replace(/jscience/gi, "Episteme");
       }
     });
@@ -541,20 +386,13 @@ function analyzeAndTailor(context, masterCV, cvTemplateText, letterTemplateText,
     const dynamicCurrentDate = isEnDoc ? dateEn : dateFr;
     const dateLineRegex = new RegExp(`^(${CANDIDATE_PROFILE.city || "Lorient"}|[A-Za-z\\u00C0-\\u017F\\s-]+),\\s*(?:le\\s+)?(?:\\d{1,2}\\s+[A-Za-z\\u00C0-\\u017F]+|[A-Za-z\\u00C0-\\u017F]+\\s+\\d{1,2},?)\\s+\\d{4}$`, 'm');
     ['letter_markdown', 'memo_markdown'].forEach(docField => {
-      if (result[docField]) {
-        if (dateLineRegex.test(result[docField])) {
-          result[docField] = result[docField].replace(dateLineRegex, dynamicCurrentDate);
-        }
+      if (result[docField] && dateLineRegex.test(result[docField])) {
+        result[docField] = result[docField].replace(dateLineRegex, dynamicCurrentDate);
       }
     });
 
-    // Programmatic shield: Sanitize language consistency (eliminate French headers in English Technical Note / CV)
+    // Programmatic shield: Sanitize language consistency
     sanitizeDocumentLanguage(result, isEnDoc);
-
-    // Programmatic shield: Enforce 2-page CV density & completeness (all 7 career blocks + Technical Environment + full Education)
-    if (result.cv_markdown) {
-      result.cv_markdown = enforceTwoPageCvCompleteness(result.cv_markdown, isEnDoc);
-    }
 
     // --- JS Post-Analysis Filters (applied only in automated scanning mode) ---
     if (!forceApply) {
@@ -607,11 +445,99 @@ function analyzeAndTailor(context, masterCV, cvTemplateText, letterTemplateText,
         result.reasoning = `Salaire inférieur à 50k€: ${result.salary}. ${result.reasoning}`;
       }
     } else {
-      // In manual mode: enforce Postuler
       result.decision = "Postuler";
+    }
+
+    // --- STAGE 2: HIGH-DENSITY 4-PAGE EXECUTIVE DOSSIER GENERATION ---
+    // Only triggered when the candidate is actually applying (saves quota & gives full 16k output budget!)
+    const shouldGenerateDossier = (result.decision === "Postuler") && (forceApply || result.score >= MIN_MATCH_SCORE);
+    if (shouldGenerateDossier) {
+      const normalizedKeys = (typeof normalizeSelectedProjectKeys === "function")
+        ? normalizeSelectedProjectKeys(result.selected_project_keys)
+        : DEFAULT_8_PROJECT_KEYS;
+      result.selected_project_keys = normalizedKeys;
+      result.cv_dossier = generateStructuredDossier(result, masterCV, normalizedKeys);
     }
   }
   return result;
+}
+
+/**
+ * STAGE 2: Dedicated high-density Gemini call to produce a tailored 4-page Executive Dossier JSON
+ * (2-page CV + 2-page Technical Background Brief with 8 richly detailed project cards).
+ * Uses GEMINI_DOSSIER_MODEL (gemini-2.5-flash) with automatic fallback + programmatic completeness shield.
+ */
+function generateStructuredDossier(jobMeta, masterCV, selectedProjectKeys) {
+  const isEn = (jobMeta.language || "fr").toLowerCase().startsWith("en");
+  const lang = isEn ? "en" : "fr";
+  const langLabel = isEn ? "100% EXECUTIVE ENGLISH (zero French words)" : "100% FRANÇAIS EXÉCUTIF (zéro anglicisme inutile)";
+  const projectDetailsBlock = (typeof getProjectDetailsForPrompt === "function")
+    ? getProjectDetailsForPrompt(selectedProjectKeys, lang)
+    : "";
+  const goldExample = (typeof GOLD_STANDARD_CV_DATA !== "undefined")
+    ? JSON.stringify(isEn ? GOLD_STANDARD_CV_DATA.en : GOLD_STANDARD_CV_DATA.fr, null, 2)
+    : "";
+
+  const dossierPrompt = `
+    TASK: You are an elite Executive Resume Architect and Principal Technical Writer.
+    Produce a HIGH-DENSITY, DEEPLY TAILORED 4-PAGE EXECUTIVE DOSSIER as a single strict JSON object for:
+    - TARGET COMPANY: ${jobMeta.company || "Target Company"}
+    - TARGET ROLE: ${jobMeta.position || "Senior Technical Leader"}
+    - TARGET LANGUAGE: ${langLabel}
+
+    JOB DESCRIPTION:
+    ${jobMeta.job_description_clean || ""}
+
+    MASTER CV (SOURCE OF TRUTH — DO NOT HALLUCINATE DATES, COMPANIES, OR DEGREES):
+    ${masterCV}
+
+    8 SELECTED PORTFOLIO PROJECTS (TAILOR THESE 8 PROJECTS FOR PAGES 3 & 4 — KEEP REAL METRICS, STACKS & LINKS):
+    ${projectDetailsBlock}
+
+    GOLD-STANDARD DENSITY & JSON SCHEMA REFERENCE (MATCH THIS EXACT JSON STRUCTURE AND INFORMATION DENSITY):
+    ${goldExample}
+
+    CRITICAL QUALITY & DENSITY REQUIREMENTS:
+    1. MATCH THE EXACT JSON SCHEMA ABOVE. Every key must be present:
+       - "headline": Tailored executive headline (e.g. "AI KNOWLEDGE GRAPH TEAM LEAD | SYSTEMS & AI ARCHITECT | ENGINEERING MANAGER") in ALL CAPS.
+       - "executive_summary": 4 to 5 dense, high-impact lines bridging the candidate's 25-30+ years of experience with the target role's exact needs. Use **bold** for key phrases and quantified metrics (+400% client turnover, etc.).
+       - "competency_pillars": EXACTLY 3 objects, each with "title" and "bullets" (EXACTLY 4 concise, keyword-rich bullets formatted as "**Lead**: keywords..."). Tailor the pillar titles and keywords directly to the job offer!
+       - "experiences_page1": EXACTLY the 3 major recent roles (1. GitHub Sponsorship & Deep-Tech R&D 07/2025-Present; 2. Techteam / Fives Syleps 06/2024-07/2025; 3. Equitive / Deloitte Group 10/2012-11/2023). Each MUST have:
+         * "role", "company", "location", "dates" (strictly truthful!)
+         * "intro": 1-2 line high-impact context sentence
+         * "bullets": 3 to 5 metric-heavy bullets with **Bold Lead-In**: detailed impact tailored to the job offer
+         * "environment": comprehensive comma-separated tech stack
+       - "experiences_page2": ALL 5 foundational roles (1. Hardis 03/2011-02/2012; 2. HR Team EDF/Atos Worldgrid 10/2010-03/2011; 3. Steria 04/2006-07/2010; 4. Pioneer Open Source R&D Projects 2002-2008; 5. TECFA — University of Geneva 1994-1999). Each with "role", "company", "location", "dates", "intro", 2-3 crisp bullets, and "environment". NEVER omit older roles — they fill Page 2 cleanly and prove 30+ years of seniority!
+       - "education_left": "Science & Computing Degrees" (DEA Cognitive Science & AI, Cert. Neurosciences & DESS Psychology, Master Computer Science & Applied Maths).
+       - "education_right": "Humanities, Research & Languages" (Research Master 2 in History, Bachelor's Sociology & Art History, Languages: English C2 Bilingual TOEFL 267/300 | French Native | Spanish B2 | Italian B1).
+       - "technical_brief":
+         * "subtitle": Tailored uppercase domain subtitle (e.g. "KNOWLEDGE GRAPHS, AGENTIC AI & DISTRIBUTED SYSTEMS ENGINEERING").
+         * "scope": 2-3 dense lines framing why these 8 projects prove immediate readiness for ${jobMeta.company || "this organization"}.
+         * "projects_part1": EXACTLY 4 richly detailed project cards (numbered "1. ..." to "4. ..."), based on the top 4 selected projects. Each card MUST have:
+           - "title": "1. PROJECTNAME: Tailored Subtitle"
+           - "stack": array of 5-7 crisp stack tags
+           - "summary": 1-2 dense sentences explaining the project and its relevance
+           - "bullets": EXACTLY 3 rich, metric-heavy bullets ("**Bold Theme**: concrete architecture details, benchmarks, and real GitHub/HuggingFace/live URLs from the source catalog — NEVER invent URLs and NEVER shrink to 1-line stubs!").
+         * "projects_part2": EXACTLY 4 richly detailed project cards (numbered "5. ..." to "8. ..."), based on projects 5-8. Each card has "title", "stack" (5-7 tags), "summary", and 2-3 rich bullets preserving real metrics and repo links.
+         * "expertise_left": "Management, Strategy & Transformation" with 3 tailored bullets.
+         * "expertise_right": "Architecture, AI & Engineering Discipline" with 3 tailored bullets.
+    2. STRICTLY FORBIDDEN: Never mention "JScience" (always use "Episteme"). Never leave raw markdown headings (#) or blockquotes (>) inside JSON string values. Only use **bold** for inline emphasis.
+    3. LANGUAGE PURITY: Every single field, title, date ("Present" vs "Présent"), and bullet must be in ${langLabel}.
+    4. RETURN STRICT VALID JSON ONLY (no prose before or after the JSON object).
+  `;
+
+  console.log(`[STAGE 2] Generating high-density 4-page Executive Dossier via ${GEMINI_DOSSIER_MODEL} (${lang.toUpperCase()})...`);
+  let rawDossier = callGemini(dossierPrompt, {
+    model: GEMINI_DOSSIER_MODEL,
+    maxOutputTokens: 16384,
+    temperature: 0.25
+  });
+
+  if (!rawDossier) {
+    console.warn("[STAGE 2] Gemini dossier generation returned null; activating verified Gold-Standard fallback.");
+  }
+
+  return enrichDossierDefaults(rawDossier, lang, selectedProjectKeys, jobMeta.position);
 }
 /**
  * Programmatic shield: Enforces 100% language consistency across CV and Technical Realization Note headers.
@@ -939,30 +865,49 @@ function processJob(inputFolder, outputFolder, job) {
     
     // Technical Realization Note Handling
     const lang = (job.language || "fr").toLowerCase();
-    let technicalNoteMarkdown = (job.technical_note_markdown || "").trim();
-    if (!technicalNoteMarkdown) {
-      // Fallback: build dynamically from Profile.gs
-      technicalNoteMarkdown = getTechnicalNote(lang);
-    }
-    
-    let fullCvMarkdown = (job.cv_markdown || "").trim();
     const shouldIncludeNote = CANDIDATE_PROFILE.includeTechnicalNote !== false;
     const noteMode = (CANDIDATE_PROFILE.technicalNoteMode || "appended").toLowerCase();
     
+    let cvResult = null;
     let noteResult = null;
-    if (shouldIncludeNote && technicalNoteMarkdown) {
-      if (noteMode === "appended" || noteMode === "both") {
-        fullCvMarkdown += "\n\n---pagebreak---\n\n" + technicalNoteMarkdown;
-      }
-      if (noteMode === "standalone" || noteMode === "both") {
-        noteResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateLetterName, technicalNoteMarkdown, noteName);
+
+    if (job.cv_dossier && typeof generateExecutiveDossierFiles === "function") {
+      // V7.0 Executive Typst-Grade Dossier Pipeline (2-page CV + 2-page Technical Background Brief)
+      const appendNoteInDossier = shouldIncludeNote && (noteMode === "appended" || noteMode === "both");
+      cvResult = generateExecutiveDossierFiles(
+        inputFolder,
+        outputFolder,
+        CANDIDATE_PROFILE.templateCvName,
+        job.cv_dossier,
+        cvName,
+        appendNoteInDossier
+      );
+      cvDocUrl = cvResult.docUrl;
+
+      if (shouldIncludeNote && (noteMode === "standalone" || noteMode === "both")) {
+        const standaloneMd = (job.technical_note_markdown || "").trim() || getTechnicalNote(lang, job.selected_project_keys, job.position);
+        noteResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateLetterName, standaloneMd, noteName);
         noteDocUrl = noteResult.docUrl;
       }
+    } else {
+      // Legacy Markdown Fallback
+      let technicalNoteMarkdown = (job.technical_note_markdown || "").trim();
+      if (!technicalNoteMarkdown) {
+        technicalNoteMarkdown = getTechnicalNote(lang, job.selected_project_keys, job.position);
+      }
+      let fullCvMarkdown = (job.cv_markdown || "").trim();
+      if (shouldIncludeNote && technicalNoteMarkdown) {
+        if (noteMode === "appended" || noteMode === "both") {
+          fullCvMarkdown += "\n\n---pagebreak---\n\n" + technicalNoteMarkdown;
+        }
+        if (noteMode === "standalone" || noteMode === "both") {
+          noteResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateLetterName, technicalNoteMarkdown, noteName);
+          noteDocUrl = noteResult.docUrl;
+        }
+      }
+      cvResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateCvName, fullCvMarkdown, cvName);
+      cvDocUrl = cvResult.docUrl;
     }
-    
-    // Process complete generation from Markdown
-    const cvResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateCvName, fullCvMarkdown, cvName);
-    cvDocUrl = cvResult.docUrl;
     
     const lmResult = generateFilesFromTemplate(inputFolder, outputFolder, CANDIDATE_PROFILE.templateLetterName, job.letter_markdown || "", lmName);
     lmDocUrl = lmResult.docUrl;
@@ -1476,16 +1421,17 @@ function renderMarkdownToDoc(body, markdownText, templateName, layout) {
       p.setAlignment(DocumentApp.HorizontalAlignment.LEFT);
       formatInlineStyles(p);
     } else {
-      const textVal = line.trim() || " ";
+      const isBlockquote = line.startsWith('> ');
+      const textVal = (isBlockquote ? line.substring(2) : line).trim() || " ";
       p.setText(textVal);
       
       const style = {};
       style[DocumentApp.Attribute.FONT_FAMILY] = 'Roboto';
       style[DocumentApp.Attribute.FONT_SIZE] = cfg.bodySize;
-      style[DocumentApp.Attribute.FOREGROUND_COLOR] = '#2D3748';
+      style[DocumentApp.Attribute.FOREGROUND_COLOR] = isBlockquote ? '#0F172A' : '#2D3748';
       style[DocumentApp.Attribute.BOLD] = false; // Disable default bold inheritance
-      style[DocumentApp.Attribute.SPACING_BEFORE] = cfg.spacingBeforeBody;
-      style[DocumentApp.Attribute.SPACING_AFTER] = cfg.spacingAfterBody;
+      style[DocumentApp.Attribute.SPACING_BEFORE] = isBlockquote ? 4 : cfg.spacingBeforeBody;
+      style[DocumentApp.Attribute.SPACING_AFTER] = isBlockquote ? 4 : cfg.spacingAfterBody;
       style[DocumentApp.Attribute.LINE_SPACING] = cfg.lineSpacing;
       p.setAttributes(style);
       
@@ -1493,14 +1439,14 @@ function renderMarkdownToDoc(body, markdownText, templateName, layout) {
       txt.setFontSize(cfg.bodySize);
       txt.setFontFamily('Roboto');
       txt.setBold(false);
-      txt.setForegroundColor('#2D3748');
+      txt.setForegroundColor(isBlockquote ? '#0F172A' : '#2D3748');
+      if (isBlockquote) {
+        p.setIndentStart(14);
+        p.setIndentFirstLine(14);
+      }
       
-      // Right-align date line in cover letter & memo (FR & EN)
-      const targetCity = (typeof CANDIDATE_PROFILE !== 'undefined' && CANDIDATE_PROFILE.city) ? CANDIDATE_PROFILE.city : "Lorient";
-      const isDateLine = textVal.startsWith(`${targetCity}, le `) || 
-                         textVal.startsWith(`${targetCity}, `) || 
-                         textVal.startsWith("Lorient, le ") || 
-                         textVal.startsWith("Lorient, ") ||
+      // Right-align date line in cover letter & memo (FR & EN) — NEVER match contact lines containing "|"
+      const isDateLine = !textVal.includes('|') &&
                          /^(?:[A-Za-z\u00C0-\u017F\s-]+),\s*(?:le\s+\d{1,2}\s+[a-z\u00C0-\u017F]+|[a-z\u00C0-\u017F]+\s+\d{1,2},?)\s+\d{4}$/i.test(textVal);
       if (isDateLine) {
         p.setAlignment(DocumentApp.HorizontalAlignment.RIGHT);
@@ -1516,11 +1462,12 @@ function renderMarkdownToDoc(body, markdownText, templateName, layout) {
 function formatInlineStyles(element) {
   let text = element.getText();
   let hasBold = text.includes('**');
+  let hasItalic = /\*[^*\n]+\*/.test(text);
   let hasMarkdownLink = text.includes('[');
   let hasUrl = /https?:\/\/[^\s)]+/i.test(text);
   let hasPlainLink = text.toLowerCase().includes('linkedin.com') || text.toLowerCase().includes('github.com');
   let hasEmail = text.includes('@');
-  if (!hasBold && !hasMarkdownLink && !hasUrl && !hasPlainLink && !hasEmail) return;
+  if (!hasBold && !hasItalic && !hasMarkdownLink && !hasUrl && !hasPlainLink && !hasEmail) return;
   
   const textElement = element.editAsText();
   
@@ -1590,6 +1537,26 @@ function formatInlineStyles(element) {
       
       text = element.getText();
       boldRegex.lastIndex = 0;
+    }
+  }
+
+  // 2.5. Process Italic Text: *italic text*
+  text = element.getText();
+  let italicRegex = /\*([^*\n]+)\*/g;
+  let italicMatch;
+  while ((italicMatch = italicRegex.exec(text)) !== null) {
+    const fullMatch = italicMatch[0];
+    const italicText = italicMatch[1];
+    const currentText = element.getText();
+    const startIdx = currentText.indexOf(fullMatch);
+    if (startIdx !== -1) {
+      textElement.deleteText(startIdx, startIdx + fullMatch.length - 1);
+      textElement.insertText(startIdx, italicText);
+      textElement.setItalic(startIdx, startIdx + italicText.length - 1, true);
+      textElement.setFontSize(startIdx, startIdx + italicText.length - 1, baseFontSize);
+      textElement.setFontFamily(startIdx, startIdx + italicText.length - 1, baseFontFamily);
+      text = element.getText();
+      italicRegex.lastIndex = 0;
     }
   }
 
@@ -1921,75 +1888,91 @@ function logToSheet(folder, job, cvUrl, lmUrl, memoUrl) {
   }
 }
 
-function callGemini(prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
-  const options = { 
-    method: 'post', 
-    contentType: 'application/json', 
-    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 8192, temperature: 0.3 } }), 
-    muteHttpExceptions: true 
-  };
-  
-  const retries = 3;
-  let delayMs = 2000;
-  
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = UrlFetchApp.fetch(url, options);
-      const code = response.getResponseCode();
-      
-      if (code === 429) {
-        console.warn(`[WARN] Gemini API Rate Limit (429) on attempt ${attempt}/${retries}. Retrying in ${delayMs}ms...`);
-        Utilities.sleep(delayMs);
-        delayMs *= 2.5; // Exponential backoff with a slightly higher multiplier for safety
-        continue;
-      }
-      
-      const responseText = response.getContentText();
-      let json;
+function callGemini(prompt, cfgOptions = {}) {
+  const primaryModel = cfgOptions.model || GEMINI_FAST_MODEL;
+  const fallbackModel = (primaryModel !== GEMINI_FAST_MODEL) ? GEMINI_FAST_MODEL : null;
+  const maxTokens = cfgOptions.maxOutputTokens || 16384;
+  const temp = (cfgOptions.temperature !== undefined) ? cfgOptions.temperature : 0.25;
+  const modelsToTry = fallbackModel ? [primaryModel, fallbackModel] : [primaryModel];
+
+  for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+    const activeModel = modelsToTry[mIdx];
+    const url = `https://generativelanguage.googleapis.com/v1/models/${activeModel}:generateContent?key=${GEMINI_API_KEY}`;
+    const options = {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: maxTokens, temperature: temp }
+      }),
+      muteHttpExceptions: true
+    };
+
+    const retries = 3;
+    let delayMs = 2000;
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
       try {
-        json = JSON.parse(responseText);
-      } catch (err) {
-        console.error(`[ERROR] JSON parsing failed for response text. Attempt ${attempt}/${retries}.`);
+        const response = UrlFetchApp.fetch(url, options);
+        const code = response.getResponseCode();
+
+        if (code === 404) {
+          console.warn(`[WARN] Model ${activeModel} returned 404. Falling back if available...`);
+          break;
+        }
+        if (code === 429 || code === 503) {
+          console.warn(`[WARN] Gemini API (${activeModel}) Rate Limit / Busy (${code}) on attempt ${attempt}/${retries}. Retrying in ${delayMs}ms...`);
+          Utilities.sleep(delayMs);
+          delayMs *= 2.5;
+          continue;
+        }
+
+        const responseText = response.getContentText();
+        let json;
+        try {
+          json = JSON.parse(responseText);
+        } catch (err) {
+          console.error(`[ERROR] JSON parsing failed for response text (${activeModel}). Attempt ${attempt}/${retries}.`);
+          if (attempt < retries) {
+            Utilities.sleep(delayMs);
+            delayMs *= 2;
+            continue;
+          }
+          break;
+        }
+
+        if (json.error) {
+          console.error(`[ERROR] Gemini API (${activeModel}) returned error: ${json.error.message} (Code: ${json.error.code})`);
+          if (json.error.code === 404) break;
+          if (attempt < retries) {
+            Utilities.sleep(delayMs);
+            delayMs *= 2;
+            continue;
+          }
+          break;
+        }
+
+        if (!json.candidates || json.candidates.length === 0 || !json.candidates[0].content || !json.candidates[0].content.parts || json.candidates[0].content.parts.length === 0) {
+          console.error(`[ERROR] Invalid Gemini API payload structure (${activeModel}). Attempt ${attempt}/${retries}.`);
+          if (attempt < retries) {
+            Utilities.sleep(delayMs);
+            delayMs *= 2;
+            continue;
+          }
+          break;
+        }
+
+        const outputText = json.candidates[0].content.parts[0].text;
+        const match = outputText.match(/\{[\s\S]*\}/);
+        return JSON.parse(match ? match[0] : outputText);
+      } catch (e) {
+        console.error(`[ERROR] Exception calling Gemini API (${activeModel}) on attempt ${attempt}/${retries}: ${e.message}`);
         if (attempt < retries) {
           Utilities.sleep(delayMs);
           delayMs *= 2;
           continue;
         }
-        return null;
       }
-      
-      if (json.error) {
-        console.error(`[ERROR] Gemini API returned error: ${json.error.message} (Code: ${json.error.code})`);
-        if (attempt < retries) {
-          Utilities.sleep(delayMs);
-          delayMs *= 2;
-          continue;
-        }
-        return null;
-      }
-      
-      if (!json.candidates || json.candidates.length === 0 || !json.candidates[0].content || !json.candidates[0].content.parts || json.candidates[0].content.parts.length === 0) {
-        console.error(`[ERROR] Invalid Gemini API payload structure. Attempt ${attempt}/${retries}.`);
-        if (attempt < retries) {
-          Utilities.sleep(delayMs);
-          delayMs *= 2;
-          continue;
-        }
-        return null;
-      }
-      
-      const outputText = json.candidates[0].content.parts[0].text;
-      const match = outputText.match(/\{.*\}/s);
-      return JSON.parse(match ? match[0] : outputText);
-    } catch (e) {
-      console.error(`[ERROR] Exception calling Gemini API on attempt ${attempt}/${retries}: ${e.message}`);
-      if (attempt < retries) {
-        Utilities.sleep(delayMs);
-        delayMs *= 2;
-        continue;
-      }
-      return null;
     }
   }
   return null;
