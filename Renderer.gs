@@ -42,18 +42,29 @@ const DOSSIER_LAYOUT_PROFILES = {
     bodySize: 8.2,
     pillarTitleSize: 8.3,
     pillarBodySize: 7.7,
-    cardTitleSize: 8.7,
-    cardStackSize: 7.3,
-    cardBodySize: 7.9,
     eduDetailSize: 7.6,
     lineSpacing: 1.12,
-    sectionBefore: 6,
-    sectionAfter: 3.5,
-    expBefore: 4.5,
+    sectionBefore: 7.0,
+    sectionAfter: 2.5,
+    expBefore: 0,
     bulletAfter: 1.2,
     cardPadV: 4.5,
     cardPadH: 7.5,
-    cardGapSize: 3.5
+    // Pages 3 & 4 (Technical Background Brief) — larger typography to fill A4 pages cleanly
+    tbTitleSize: 15.5,
+    tbSubtitleSize: 10.0,
+    tbContactSize: 8.6,
+    tbScopeSize: 9.2,
+    tbSectionSize: 10.2,
+    cardTitleSize: 10.2,
+    cardStackSize: 8.4,
+    cardBodySize: 9.2,
+    tbLineSpacing: 1.18,
+    tbCardPadV: 6.5,
+    tbCardGapSize: 6.0,
+    tbBulletAfter: 2.2,
+    tbExpertiseTitleSize: 9.4,
+    tbExpertiseBodySize: 8.8
   },
   compact: {
     fontFamily: "Roboto",
@@ -70,18 +81,29 @@ const DOSSIER_LAYOUT_PROFILES = {
     bodySize: 7.7,
     pillarTitleSize: 7.9,
     pillarBodySize: 7.3,
-    cardTitleSize: 8.2,
-    cardStackSize: 7.0,
-    cardBodySize: 7.5,
     eduDetailSize: 7.2,
     lineSpacing: 1.07,
-    sectionBefore: 4.5,
-    sectionAfter: 2.5,
-    expBefore: 3.2,
-    bulletAfter: 0.7,
+    sectionBefore: 5.5,
+    sectionAfter: 2.0,
+    expBefore: 0,
+    bulletAfter: 0.8,
     cardPadV: 3.5,
     cardPadH: 6.5,
-    cardGapSize: 2.5
+    // Pages 3 & 4
+    tbTitleSize: 14.8,
+    tbSubtitleSize: 9.5,
+    tbContactSize: 8.2,
+    tbScopeSize: 8.8,
+    tbSectionSize: 9.6,
+    cardTitleSize: 9.6,
+    cardStackSize: 8.0,
+    cardBodySize: 8.7,
+    tbLineSpacing: 1.14,
+    tbCardPadV: 5.0,
+    tbCardGapSize: 4.5,
+    tbBulletAfter: 1.6,
+    tbExpertiseTitleSize: 8.9,
+    tbExpertiseBodySize: 8.3
   },
   ultraCompact: {
     fontFamily: "Roboto",
@@ -98,18 +120,29 @@ const DOSSIER_LAYOUT_PROFILES = {
     bodySize: 7.2,
     pillarTitleSize: 7.5,
     pillarBodySize: 6.9,
-    cardTitleSize: 7.8,
-    cardStackSize: 6.7,
-    cardBodySize: 7.1,
     eduDetailSize: 6.8,
     lineSpacing: 1.03,
-    sectionBefore: 3.5,
-    sectionAfter: 2.0,
-    expBefore: 2.2,
+    sectionBefore: 4.0,
+    sectionAfter: 1.5,
+    expBefore: 0,
     bulletAfter: 0.4,
     cardPadV: 2.5,
     cardPadH: 5.5,
-    cardGapSize: 1.8
+    // Pages 3 & 4
+    tbTitleSize: 14.0,
+    tbSubtitleSize: 9.0,
+    tbContactSize: 7.8,
+    tbScopeSize: 8.4,
+    tbSectionSize: 9.0,
+    cardTitleSize: 9.0,
+    cardStackSize: 7.6,
+    cardBodySize: 8.2,
+    tbLineSpacing: 1.10,
+    tbCardPadV: 3.8,
+    tbCardGapSize: 3.0,
+    tbBulletAfter: 1.1,
+    tbExpertiseTitleSize: 8.4,
+    tbExpertiseBodySize: 7.8
   }
 };
 
@@ -255,10 +288,10 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
 
     const tbTitle = isEn ? "TECHNICAL BACKGROUND BRIEF & PROJECT PORTFOLIO" : "NOTE DE RÉALISATION TECHNIQUE & PORTFOLIO PROJETS";
     const tbTitleP = body.appendParagraph(tbTitle);
-    styleParagraph(tbTitleP, cfg.fontFamily, cfg.nameSize - 1.5, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.CENTER, 0, 1.5, 1.05);
+    styleParagraph(tbTitleP, cfg.fontFamily, cfg.tbTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.CENTER, 0, 2, 1.05);
 
     const tbSubP = body.appendParagraph((tb.subtitle || "").toUpperCase());
-    styleParagraph(tbSubP, cfg.fontFamily, cfg.headlineSize - 0.5, true, DOSSIER_PALETTE.skyBlue, DocumentApp.HorizontalAlignment.CENTER, 0, 2, 1.05);
+    styleParagraph(tbSubP, cfg.fontFamily, cfg.tbSubtitleSize, true, DOSSIER_PALETTE.skyBlue, DocumentApp.HorizontalAlignment.CENTER, 0, 2.5, 1.05);
 
     const audienceLine = isEn
       ? "Technical Dossier for the attention of Executive Boards, Chief Technology Officers (CTO) and Recruiters"
@@ -267,15 +300,15 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
       ? `Candidate: **${CANDIDATE_PROFILE.fullName}** | ${phoneDisplay} | ${CANDIDATE_PROFILE.email} | [${CANDIDATE_PROFILE.githubRaw.replace(/\/$/, "")}](${CANDIDATE_PROFILE.githubUrl})`
       : `Candidat : **${CANDIDATE_PROFILE.fullName}** | ${phoneDisplay} | ${CANDIDATE_PROFILE.email} | [${CANDIDATE_PROFILE.githubRaw.replace(/\/$/, "")}](${CANDIDATE_PROFILE.githubUrl})`;
 
-    appendRichParagraph(body, audienceLine, cfg.fontFamily, cfg.contactSize - 0.2, DOSSIER_PALETTE.muted, DocumentApp.HorizontalAlignment.CENTER, 0, 0.5, 1.05);
-    appendRichParagraph(body, candidateLine, cfg.fontFamily, cfg.contactSize - 0.2, DOSSIER_PALETTE.muted, DocumentApp.HorizontalAlignment.CENTER, 0, 4, 1.05);
+    appendRichParagraph(body, audienceLine, cfg.fontFamily, cfg.tbContactSize, DOSSIER_PALETTE.muted, DocumentApp.HorizontalAlignment.CENTER, 0, 1, 1.05);
+    appendRichParagraph(body, candidateLine, cfg.fontFamily, cfg.tbContactSize, DOSSIER_PALETTE.muted, DocumentApp.HorizontalAlignment.CENTER, 0, 6, 1.05);
 
     const scopeLabel = isEn ? "**Strategic & Operational Scope:** " : "**Cadrage Stratégique & Opérationnel :** ";
     const scopeText = (tb.scope || "").startsWith("**") ? tb.scope : (scopeLabel + (tb.scope || ""));
-    addCalloutBox(body, scopeText, cfg, contentWidth, "scope_callout", tableSpecs);
+    addCalloutBox(body, scopeText, cfg, contentWidth, "scope_callout", tableSpecs, cfg.tbScopeSize, cfg.tbLineSpacing, cfg.tbCardPadV);
 
     const p1Title = isEn ? "SELECTED LANDMARK ENGINEERING PROJECTS (PART 1)" : "SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 1)";
-    addSectionTitle(body, p1Title, cfg, sectionTitlesSet);
+    addSectionTitle(body, p1Title, cfg, sectionTitlesSet, cfg.tbSectionSize);
     (tb.projects_part1 || []).forEach(proj => {
       addProjectCard(body, proj, cfg, contentWidth, isEn, tableSpecs);
     });
@@ -284,7 +317,7 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
     body.appendPageBreak();
 
     const p2Title = isEn ? "SELECTED LANDMARK ENGINEERING PROJECTS (PART 2)" : "SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 2)";
-    addSectionTitle(body, p2Title, cfg, sectionTitlesSet);
+    addSectionTitle(body, p2Title, cfg, sectionTitlesSet, cfg.tbSectionSize);
     (tb.projects_part2 || []).forEach(proj => {
       addProjectCard(body, proj, cfg, contentWidth, isEn, tableSpecs);
     });
@@ -292,14 +325,14 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
     const expDeliverableTitle = isEn
       ? "CROSS-FUNCTIONAL EXPERTISE DELIVERABLE TO YOUR ORGANIZATION"
       : "SYNTHÈSE DE VALEUR AJOUTÉE POUR VOTRE ORGANISATION";
-    addSectionTitle(body, expDeliverableTitle, cfg, sectionTitlesSet);
+    addSectionTitle(body, expDeliverableTitle, cfg, sectionTitlesSet, cfg.tbSectionSize);
     addTwoColumnExpertiseBox(body, tb.expertise_left, tb.expertise_right, cfg, contentWidth, tableSpecs);
 
     const closingNote = isEn
       ? "Complete portfolio, references, source code repositories, and interactive demos available upon request."
       : "Dossier complet, références détaillées, dépôts de code source et démonstrations interactives disponibles sur demande.";
     const closingP = body.appendParagraph(closingNote);
-    styleParagraph(closingP, cfg.fontFamily, cfg.contactSize - 0.5, false, DOSSIER_PALETTE.subtle, DocumentApp.HorizontalAlignment.CENTER, 4, 0, 1.05);
+    styleParagraph(closingP, cfg.fontFamily, cfg.tbContactSize - 0.3, false, DOSSIER_PALETTE.subtle, DocumentApp.HorizontalAlignment.CENTER, 6, 0, 1.05);
     closingP.editAsText().setItalic(true);
   }
 
@@ -328,30 +361,31 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
 // STRUCTURAL BUILDERS (DocumentApp)
 // ============================================================================
 
-function addSectionTitle(body, titleUpper, cfg, sectionTitlesSet) {
+function addSectionTitle(body, titleUpper, cfg, sectionTitlesSet, fontSizeOverride) {
   const text = titleUpper.toUpperCase();
   sectionTitlesSet[text] = true;
   const p = body.appendParagraph(text);
-  styleParagraph(p, cfg.fontFamily, cfg.sectionSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, cfg.sectionBefore, cfg.sectionAfter, 1.05);
+  styleParagraph(p, cfg.fontFamily, fontSizeOverride || cfg.sectionSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, cfg.sectionBefore, cfg.sectionAfter, 1.05);
   try {
     p.setAttributes({ [DocumentApp.Attribute.KEEP_WITH_NEXT]: true });
   } catch (e) {}
   return p;
 }
 
-function addCalloutBox(body, markdownText, cfg, contentWidth, specType, tableSpecs) {
+function addCalloutBox(body, markdownText, cfg, contentWidth, specType, tableSpecs, fontSizeOverride, lineSpacingOverride, padVOverride) {
   const table = body.appendTable([[""]]);
   table.setBorderWidth(0);
   table.setColumnWidth(0, contentWidth);
   const cell = table.getCell(0, 0);
+  const padV = padVOverride || cfg.cardPadV;
   cell.setBackgroundColor(DOSSIER_PALETTE.calloutBg);
-  cell.setPaddingTop(cfg.cardPadV);
-  cell.setPaddingBottom(cfg.cardPadV);
+  cell.setPaddingTop(padV);
+  cell.setPaddingBottom(padV);
   cell.setPaddingLeft(cfg.cardPadH + 1);
   cell.setPaddingRight(cfg.cardPadH);
 
   const p = cell.getChild(0).asParagraph();
-  populateRichParagraph(p, markdownText || "", cfg.fontFamily, cfg.bodySize, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.JUSTIFY, 0, 0, cfg.lineSpacing);
+  populateRichParagraph(p, markdownText || "", cfg.fontFamily, fontSizeOverride || cfg.bodySize, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.JUSTIFY, 0, 0, lineSpacingOverride || cfg.lineSpacing);
   tableSpecs.push({ type: specType });
 }
 
@@ -388,9 +422,9 @@ function addThreeColumnPillars(body, pillars, cfg, contentWidth, tableSpecs) {
     styleParagraph(titleP, cfg.fontFamily, cfg.pillarTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, 0, 2, 1.05);
 
     (pillar.bullets || []).forEach(b => {
-      const cleanB = b.replace(/^[-*•]\s*/, "");
+      const cleanB = String(b || "").trim().replace(/^(?:[-•]\s*|\*\s+)/, "");
       const bp = cell.appendParagraph("");
-      populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.pillarBodySize, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.skyBlue, 0, cfg.bulletAfter, cfg.lineSpacing - 0.02);
+      populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.pillarBodySize, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.skyBlue, 0, cfg.bulletAfter, cfg.lineSpacing - 0.02, 8, 8, DocumentApp.HorizontalAlignment.LEFT);
     });
   });
 
@@ -398,19 +432,23 @@ function addThreeColumnPillars(body, pillars, cfg, contentWidth, tableSpecs) {
 }
 
 function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
-  // Borderless 1x2 header table: Left = Role — Company (Location) | Right = Dates in Sky Blue
+  // Borderless 2x2 table:
+  //   Row 0: Left = Role — Company (Location) | Right = Dates in Sky Blue
+  //   Row 1: Merged full-width cell containing Intro + Bullets + Environment
+  // Keeping header + body inside one table eliminates Google Docs' post-table gap between title and intro,
+  // while placing the natural inter-table spacing cleanly BETWEEN distinct experiences.
   const dateColW = 108;
   const leftColW = contentWidth - dateColW;
-  const hdrTable = body.appendTable([["", ""]]);
-  hdrTable.setBorderWidth(0);
-  hdrTable.setColumnWidth(0, leftColW);
-  hdrTable.setColumnWidth(1, dateColW);
+  const expTable = body.appendTable([["", ""], ["", ""]]);
+  expTable.setBorderWidth(0);
+  expTable.setColumnWidth(0, leftColW);
+  expTable.setColumnWidth(1, dateColW);
 
-  const leftCell = hdrTable.getCell(0, 0);
-  const rightCell = hdrTable.getCell(0, 1);
+  const leftCell = expTable.getCell(0, 0);
+  const rightCell = expTable.getCell(0, 1);
   [leftCell, rightCell].forEach(c => {
-    c.setPaddingTop(cfg.expBefore);
-    c.setPaddingBottom(1);
+    c.setPaddingTop(0);
+    c.setPaddingBottom(1.5);
     c.setPaddingLeft(0);
     c.setPaddingRight(0);
   });
@@ -418,7 +456,8 @@ function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
   const leftP = leftCell.getChild(0).asParagraph();
   const roleStr = exp.role || "";
   const compStr = exp.company ? ` — ${exp.company}` : "";
-  const locStr = exp.location ? ` (${exp.location})` : "";
+  const cleanLoc = exp.location ? exp.location.replace(/\s*\(([^)]+)\)/g, ", $1").trim() : "";
+  const locStr = cleanLoc ? ` (${cleanLoc})` : "";
   leftP.setText(roleStr + compStr + locStr);
   styleParagraph(leftP, cfg.fontFamily, cfg.expRoleSize, false, DOSSIER_PALETTE.secondary, DocumentApp.HorizontalAlignment.LEFT, 0, 0, 1.05);
   try {
@@ -445,26 +484,46 @@ function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
   rightP.setText(exp.dates || "");
   styleParagraph(rightP, cfg.fontFamily, cfg.expDateSize, true, DOSSIER_PALETTE.skyBlue, DocumentApp.HorizontalAlignment.RIGHT, 0, 0, 1.05);
 
-  tableSpecs.push({ type: "exp_header" });
+  // Row 1: Body cell (merged across both columns in Phase 2 Docs API pass)
+  const bodyCell = expTable.getCell(1, 0);
+  const emptyCell = expTable.getCell(1, 1);
+  [bodyCell, emptyCell].forEach(c => {
+    c.setPaddingTop(0);
+    c.setPaddingBottom(0);
+    c.setPaddingLeft(0);
+    c.setPaddingRight(0);
+  });
+
+  let usedFirstPara = false;
+  const nextBodyPara = () => {
+    if (!usedFirstPara) {
+      usedFirstPara = true;
+      return bodyCell.getChild(0).asParagraph();
+    }
+    return bodyCell.appendParagraph("");
+  };
 
   // Intro line
   if (exp.intro && exp.intro.trim()) {
-    appendRichParagraph(body, exp.intro.trim(), cfg.fontFamily, cfg.bodySize, DOSSIER_PALETTE.secondary, DocumentApp.HorizontalAlignment.JUSTIFY, 0.5, 1.2, cfg.lineSpacing);
+    const introP = nextBodyPara();
+    populateRichParagraph(introP, exp.intro.trim(), cfg.fontFamily, cfg.bodySize, DOSSIER_PALETTE.secondary, DocumentApp.HorizontalAlignment.JUSTIFY, 0, 1.2, cfg.lineSpacing);
   }
 
   // Achievement bullets
   (exp.bullets || []).forEach(b => {
-    const cleanB = b.replace(/^[-*•]\s*/, "");
-    const bp = body.appendParagraph("");
+    const cleanB = String(b || "").trim().replace(/^(?:[-•]\s*|\*\s+)/, "");
+    const bp = nextBodyPara();
     populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.bodySize, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.darkSlate, 0, cfg.bulletAfter, cfg.lineSpacing, 9, 9);
   });
 
   // Environment bullet
   if (exp.environment && exp.environment.trim()) {
     const envLabel = isEn ? "**Environment:** " : "**Environnement :** ";
-    const envP = body.appendParagraph("");
-    populateBulletParagraph(envP, envLabel + exp.environment.trim(), cfg.fontFamily, cfg.bodySize - 0.1, DOSSIER_PALETTE.secondary, DOSSIER_PALETTE.darkSlate, 0, 1.5, cfg.lineSpacing, 9, 9);
+    const envP = nextBodyPara();
+    populateBulletParagraph(envP, envLabel + exp.environment.trim(), cfg.fontFamily, cfg.bodySize - 0.1, DOSSIER_PALETTE.secondary, DOSSIER_PALETTE.darkSlate, 0, 0, cfg.lineSpacing, 9, 9);
   }
+
+  tableSpecs.push({ type: "exp_block" });
 }
 
 function addTwoColumnEducation(body, eduLeft, eduRight, cfg, contentWidth, tableSpecs) {
@@ -500,9 +559,9 @@ function addTwoColumnEducation(body, eduLeft, eduRight, cfg, contentWidth, table
       const degP = cell.appendParagraph("");
       const isLangLine = /langue|language/i.test(item.degree || "");
       if (isLangLine) {
-        populateBulletParagraph(degP, `**${item.degree}**: ${item.detail || ""}`, cfg.fontFamily, cfg.eduDetailSize + 0.2, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.darkSlate, 1, 0.5, cfg.lineSpacing);
+        populateBulletParagraph(degP, `**${item.degree}**: ${item.detail || ""}`, cfg.fontFamily, cfg.eduDetailSize + 0.2, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.darkSlate, 1, 0.5, cfg.lineSpacing, 8, 8, DocumentApp.HorizontalAlignment.LEFT);
       } else {
-        populateBulletParagraph(degP, `**${item.degree || ""}**`, cfg.fontFamily, cfg.pillarBodySize + 0.2, DOSSIER_PALETTE.darkSlate, DOSSIER_PALETTE.darkSlate, 0.5, 0, 1.05);
+        populateBulletParagraph(degP, `**${item.degree || ""}**`, cfg.fontFamily, cfg.pillarBodySize + 0.2, DOSSIER_PALETTE.darkSlate, DOSSIER_PALETTE.darkSlate, 0.5, 0, 1.05, 8, 8, DocumentApp.HorizontalAlignment.LEFT);
         if (item.detail) {
           const detP = cell.appendParagraph("");
           populateRichParagraph(detP, item.detail, cfg.fontFamily, cfg.eduDetailSize, DOSSIER_PALETTE.muted, DocumentApp.HorizontalAlignment.LEFT, 0, 1.5, 1.05);
@@ -522,42 +581,42 @@ function addProjectCard(body, proj, cfg, contentWidth, isEn, tableSpecs) {
 
   const cell = table.getCell(0, 0);
   cell.setBackgroundColor(DOSSIER_PALETTE.cardBg);
-  cell.setPaddingTop(cfg.cardPadV);
-  cell.setPaddingBottom(cfg.cardPadV);
-  cell.setPaddingLeft(cfg.cardPadH + 1);
-  cell.setPaddingRight(cfg.cardPadH);
+  cell.setPaddingTop(cfg.tbCardPadV);
+  cell.setPaddingBottom(cfg.tbCardPadV);
+  cell.setPaddingLeft(cfg.cardPadH + 2);
+  cell.setPaddingRight(cfg.cardPadH + 1);
 
   // Title
   const titleP = cell.getChild(0).asParagraph();
   titleP.setText(proj.title || "");
-  styleParagraph(titleP, cfg.fontFamily, cfg.cardTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, 0, 0.8, 1.05);
+  styleParagraph(titleP, cfg.fontFamily, cfg.cardTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, 0, 1.2, 1.05);
 
   // Stack line
   const stackArr = Array.isArray(proj.stack) ? proj.stack : (typeof proj.stack === "string" ? proj.stack.split(/[•,]/).map(s => s.trim()).filter(Boolean) : []);
   if (stackArr.length > 0) {
     const stackLabel = isEn ? "Stack: " : "Stack : ";
     const stackP = cell.appendParagraph(stackLabel + stackArr.join(" • "));
-    styleParagraph(stackP, cfg.fontFamily, cfg.cardStackSize, true, DOSSIER_PALETTE.deepBlue, DocumentApp.HorizontalAlignment.LEFT, 0, 1.5, 1.05);
+    styleParagraph(stackP, cfg.fontFamily, cfg.cardStackSize, true, DOSSIER_PALETTE.deepBlue, DocumentApp.HorizontalAlignment.LEFT, 0, 2.0, 1.05);
   }
 
   // Summary
   if (proj.summary && proj.summary.trim()) {
     const sumP = cell.appendParagraph("");
-    populateRichParagraph(sumP, proj.summary.trim(), cfg.fontFamily, cfg.cardBodySize, DOSSIER_PALETTE.secondary, DocumentApp.HorizontalAlignment.JUSTIFY, 0, 1.5, cfg.lineSpacing);
+    populateRichParagraph(sumP, proj.summary.trim(), cfg.fontFamily, cfg.cardBodySize, DOSSIER_PALETTE.secondary, DocumentApp.HorizontalAlignment.JUSTIFY, 0, 2.2, cfg.tbLineSpacing);
   }
 
   // Bullets
   (proj.bullets || []).forEach(b => {
-    const cleanB = b.replace(/^[-*•]\s*/, "");
+    const cleanB = String(b || "").trim().replace(/^(?:[-•]\s*|\*\s+)/, "");
     const bp = cell.appendParagraph("");
-    populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.cardBodySize - 0.1, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.skyBlue, 0, cfg.bulletAfter, cfg.lineSpacing, 8, 8);
+    populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.cardBodySize - 0.1, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.skyBlue, 0, cfg.tbBulletAfter, cfg.tbLineSpacing, 9, 9);
   });
 
   tableSpecs.push({ type: "project_card" });
 
-  // Tiny spacer paragraph between cards
+  // Spacer paragraph between cards
   const gap = body.appendParagraph("");
-  styleParagraph(gap, cfg.fontFamily, cfg.cardGapSize, false, DOSSIER_PALETTE.white, DocumentApp.HorizontalAlignment.LEFT, 0, 0, 1.0);
+  styleParagraph(gap, cfg.fontFamily, cfg.tbCardGapSize, false, DOSSIER_PALETTE.white, DocumentApp.HorizontalAlignment.LEFT, 0, 0, 1.0);
 }
 
 function addTwoColumnExpertiseBox(body, expLeft, expRight, cfg, contentWidth, tableSpecs) {
@@ -573,19 +632,19 @@ function addTwoColumnExpertiseBox(body, expLeft, expRight, cfg, contentWidth, ta
   ].forEach(({ cell, data }) => {
     const block = data || { title: "", bullets: [] };
     cell.setBackgroundColor(DOSSIER_PALETTE.cardBg);
-    cell.setPaddingTop(cfg.cardPadV + 1);
-    cell.setPaddingBottom(cfg.cardPadV + 1);
-    cell.setPaddingLeft(cfg.cardPadH);
-    cell.setPaddingRight(cfg.cardPadH);
+    cell.setPaddingTop(cfg.tbCardPadV + 1);
+    cell.setPaddingBottom(cfg.tbCardPadV + 1);
+    cell.setPaddingLeft(cfg.cardPadH + 1);
+    cell.setPaddingRight(cfg.cardPadH + 1);
 
     const titleP = cell.getChild(0).asParagraph();
     titleP.setText(block.title || "");
-    styleParagraph(titleP, cfg.fontFamily, cfg.pillarTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, 0, 2, 1.05);
+    styleParagraph(titleP, cfg.fontFamily, cfg.tbExpertiseTitleSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, 0, 2.5, 1.05);
 
     (block.bullets || []).forEach(b => {
-      const cleanB = b.replace(/^[-*•]\s*/, "");
+      const cleanB = String(b || "").trim().replace(/^(?:[-•]\s*|\*\s+)/, "");
       const bp = cell.appendParagraph("");
-      populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.cardBodySize - 0.15, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.darkSlate, 0, cfg.bulletAfter, cfg.lineSpacing, 8, 8);
+      populateBulletParagraph(bp, cleanB, cfg.fontFamily, cfg.tbExpertiseBodySize, DOSSIER_PALETTE.bodyText, DOSSIER_PALETTE.darkSlate, 0, cfg.tbBulletAfter, cfg.tbLineSpacing, 9, 9, DocumentApp.HorizontalAlignment.LEFT);
     });
   });
 
@@ -622,8 +681,8 @@ function appendRichParagraph(container, text, fontFamily, fontSize, color, align
   return p;
 }
 
-function populateBulletParagraph(p, markdownText, fontFamily, fontSize, textColor, bulletColor, spaceBefore, spaceAfter, lineSpacing, indentStart = 8, hanging = 8) {
-  populateRichParagraph(p, "• " + (markdownText || ""), fontFamily, fontSize, textColor, DocumentApp.HorizontalAlignment.JUSTIFY, spaceBefore, spaceAfter, lineSpacing);
+function populateBulletParagraph(p, markdownText, fontFamily, fontSize, textColor, bulletColor, spaceBefore, spaceAfter, lineSpacing, indentStart = 8, hanging = 8, alignment = DocumentApp.HorizontalAlignment.JUSTIFY) {
+  populateRichParagraph(p, "• " + (markdownText || ""), fontFamily, fontSize, textColor, alignment, spaceBefore, spaceAfter, lineSpacing);
   p.setIndentStart(indentStart);
   p.setIndentFirstLine(Math.max(0, indentStart - hanging));
   try {
@@ -768,6 +827,7 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
     const docData = Docs.Documents.get(docId);
     const content = (docData && docData.body && docData.body.content) ? docData.body.content : [];
     const requests = [];
+    const mergeRequests = []; // Executed in reverse document order after styling so indices never shift
     let tableIdx = 0;
 
     content.forEach(el => {
@@ -888,7 +948,8 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
               fields: "preventOverflow"
             }
           });
-        } else if (spec.type === "exp_header") {
+        } else if (spec.type === "exp_block") {
+          // Row 0: Header (Role — Company | Dates) with zero top/side padding and crisp 1.5pt bottom padding
           requests.push({
             updateTableCellStyle: {
               tableRange: { tableCellLocation: { tableStartLocation: { index: tStart }, rowIndex: 0, columnIndex: 0 }, rowSpan: 1, columnSpan: 2 },
@@ -896,9 +957,44 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
                 borderLeft: noBorder,
                 borderTop: noBorder,
                 borderRight: noBorder,
-                borderBottom: noBorder
+                borderBottom: noBorder,
+                paddingTop: { magnitude: 0, unit: "PT" },
+                paddingBottom: { magnitude: 1.5, unit: "PT" },
+                paddingLeft: { magnitude: 0, unit: "PT" },
+                paddingRight: { magnitude: 0, unit: "PT" }
               },
-              fields: "borderLeft,borderTop,borderRight,borderBottom"
+              fields: "borderLeft,borderTop,borderRight,borderBottom,paddingTop,paddingBottom,paddingLeft,paddingRight"
+            }
+          });
+          // Row 1: Body (Intro + Bullets + Environment) with zero padding and no borders
+          requests.push({
+            updateTableCellStyle: {
+              tableRange: { tableCellLocation: { tableStartLocation: { index: tStart }, rowIndex: 1, columnIndex: 0 }, rowSpan: 1, columnSpan: 2 },
+              tableCellStyle: {
+                borderLeft: noBorder,
+                borderTop: noBorder,
+                borderRight: noBorder,
+                borderBottom: noBorder,
+                paddingTop: { magnitude: 0, unit: "PT" },
+                paddingBottom: { magnitude: 0, unit: "PT" },
+                paddingLeft: { magnitude: 0, unit: "PT" },
+                paddingRight: { magnitude: 0, unit: "PT" }
+              },
+              fields: "borderLeft,borderTop,borderRight,borderBottom,paddingTop,paddingBottom,paddingLeft,paddingRight"
+            }
+          });
+          requests.push({
+            updateTableRowStyle: {
+              tableStartLocation: { index: tStart },
+              rowIndices: [0],
+              tableRowStyle: { preventOverflow: true },
+              fields: "preventOverflow"
+            }
+          });
+          // Queue Row 1 merge (applied in reverse order after all style updates)
+          mergeRequests.push({
+            mergeTableCells: {
+              tableRange: { tableCellLocation: { tableStartLocation: { index: tStart }, rowIndex: 1, columnIndex: 0 }, rowSpan: 1, columnSpan: 2 }
             }
           });
         } else if (spec.type === "edu_grid") {
@@ -1000,9 +1096,10 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
       }
     });
 
-    if (requests.length > 0) {
-      Docs.Documents.batchUpdate({ requests: requests }, docId);
-      console.log(`[DOSSIER RENDERER] Applied ${requests.length} Docs API precision style requests.`);
+    const allRequests = requests.concat(mergeRequests.reverse());
+    if (allRequests.length > 0) {
+      Docs.Documents.batchUpdate({ requests: allRequests }, docId);
+      console.log(`[DOSSIER RENDERER] Applied ${allRequests.length} Docs API precision style requests (${mergeRequests.length} merges).`);
     }
   } catch (e) {
     console.warn(`[DOSSIER RENDERER] Docs API precision styling failed (DocumentApp fallback active): ${e.message}`);

@@ -517,8 +517,8 @@ function generateStructuredDossier(jobMeta, masterCV, selectedProjectKeys) {
            - "title": "1. PROJECTNAME: Tailored Subtitle"
            - "stack": array of 5-7 crisp stack tags
            - "summary": 1-2 dense sentences explaining the project and its relevance
-           - "bullets": EXACTLY 3 rich, metric-heavy bullets ("**Bold Theme**: concrete architecture details, benchmarks, and real GitHub/HuggingFace/live URLs from the source catalog — NEVER invent URLs and NEVER shrink to 1-line stubs!").
-         * "projects_part2": EXACTLY 4 richly detailed project cards (numbered "5. ..." to "8. ..."), based on projects 5-8. Each card has "title", "stack" (5-7 tags), "summary", and 2-3 rich bullets preserving real metrics and repo links.
+           - "bullets": EXACTLY 3 rich, metric-heavy bullets ("**Bold Theme**: concrete architecture details, benchmarks, and the exact GitHub/HuggingFace/live URL from the source catalog — NEVER omit the repo URL and NEVER shrink to 1-line stubs!").
+         * "projects_part2": EXACTLY 4 richly detailed project cards (numbered "5. ..." to "8. ..."), based on projects 5-8. Each card MUST have "title", "stack" (5-7 tags), "summary" (1-2 dense sentences), and EXACTLY 3 rich, metric-heavy bullets ALWAYS including the exact GitHub repository URL from the source catalog (e.g. https://github.com/silveremartin-dev/SwarmForge, /Ether, /Praxis, /Volumen, /NexusLayer).
          * "expertise_left": "Management, Strategy & Transformation" with 3 tailored bullets.
          * "expertise_right": "Architecture, AI & Engineering Discipline" with 3 tailored bullets.
     2. STRICTLY FORBIDDEN: Never mention "JScience" (always use "Episteme"). Never leave raw markdown headings (#) or blockquotes (>) inside JSON string values. Only use **bold** for inline emphasis.

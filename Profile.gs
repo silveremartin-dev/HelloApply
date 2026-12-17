@@ -259,11 +259,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Architecture distribuée & passage à l'échelle** : Architecture client-serveur et calcul en cluster multi-nœuds (décomposition spatiale de domaine, barrière de synchronisation déterministe ClusterClockBarrier, PostGIS/Docker) simulant des millions de cellules hexagonales Uber H3.
 - **Calcul intensif & modélisation biophysique** : Moteur hybride haute performance (Java 21 Virtual Threads / Vector API SIMD, binding natif Rust zero-cost) couplant lois physiques strictes (thermodynamique hors-équilibre, EROEI, cycles biogéochimiques N-P-K) et dynamiques sociologiques/démographiques non-linéaires.
 - **Studio d'orchestration & télémétrie** : Interface client modulaire en JavaFX (7 panneaux analytiques, injection d'événements temps réel "Archon", export sécurisé AES-256) avec benchmarking empirique automatisé contre les bases historiques (Seshat Global History Databank, Maddison Project, HYDE).
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Distribution autonome 100% hors-ligne (~44 Mo) et 162 tests validés.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Ether | Distribution autonome 100% hors-ligne (~44 Mo) et 162 tests validés.`,
     detailsEn: `- **Distributed Architecture & Large-Scale Domain Partitioning**: Distributed client-server architecture and multi-node cluster computing (spatial domain decomposition, deterministic ClusterClockBarrier synchronization barrier, PostGIS, Docker) simulating millions of hexagonal cells indexed via Uber H3 spatial indexing.
 - **Intensive Computing & Biophysical Modeling**: High-performance hybrid simulation engine (Java 21 Virtual Threads / Project Loom, Vector API SIMD, zero-cost native Rust FFI binding) coupling strict physical laws (non-equilibrium thermodynamics, EROEI energy return on investment, soil N-P-K biogeochemical cycles) with non-linear demographic and societal dynamics.
 - **Orchestration Studio & Advanced Telemetry**: Modular JavaFX desktop client suite (7 real-time analytics panels, "Archon" runtime historical event/bifurcation injection engine, AES-256 encrypted dataset export) backed by automated empirical validation benchmarks against international historical datasets (Seshat Global History Databank, Maddison Project, HYDE).
-- **Technical Proofs & Links**: GitHub Repositories: https://github.com/silveremartin-dev/ | 100% offline standalone distribution (~44 MB) and 162 automated tests passing.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Ether | 100% offline standalone distribution (~44 MB) and 162 automated tests passing.`
   },
 
   swarmforge: {
@@ -276,11 +276,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Simulation massive (2M agents) & écologie poussée** : Moteur multi-agents avec architecture mémoire DOD compacte (~32 Mo RAM pour 1M agents), ECS Artemis-odb, Panama FFM et moteur natif Rust SIMD (+25x speedup), modélisant colonies eusociales et réseaux trophiques via architectures décisionnelles riches (BDI, ONNX DRL, logique floue, bitmask éthologique 256 bits).
 - **Architecture distribuée, multijoueur & Cloud** : Écosystème client-serveur distribué (nœuds swarmforge-compute, gRPC/Protobuf/FlatBuffers, cluster Kubernetes/Helm, broker Redis, persistance PostgreSQL/H2) avec sharding Megaterrarium multi-nœuds synchronisé et sessions multijoueurs (PvP et coopératif).
 - **Physique environnementale & interfaces immersives** : Simulation thermodynamique des nids (effet cheminée, CO2), diffusion de phéromones sur GPU TornadoVM/OpenCL, visualiseur 3D temps réel (jMonkeyEngine 3.6), suite d'éditeurs visuels et client web d'observabilité (React / Vite).
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/SwarmForge`,
     detailsEn: `- **Massive Simulation (2M Agents) & Advanced Ecological Modeling**: Multi-agent simulation engine featuring compact DOD memory buffers (~32 MB RAM for 1M agents), Artemis-odb ECS, Panama FFM and native Rust SIMD engine (+25x speedup), modeling eusocial colonies and trophic webs via rich cognitive architectures (BDI, ONNX DRL, fuzzy logic, 256-bit ethology bitmasks).
 - **Distributed Architecture, Multiplayer & Cloud Infrastructure**: Distributed client-server ecosystem (swarmforge-compute nodes, ultra-fast serialization via gRPC/Protobuf/FlatBuffers, Kubernetes/Helm cluster orchestration, Redis, PostgreSQL/H2) supporting synchronized multi-node Megaterrarium sharding and real-time multiplayer sessions (competitive PvP and cooperative modes).
 - **Environmental Physics & Immersive UIs**: Subsurface nest thermodynamics (chimney effect, CO2), TornadoVM/OpenCL GPU pheromone diffusion, real-time 3D visualization engine (jMonkeyEngine 3.6), comprehensive visual rule editor suite, and modern observability web client (React / Vite).
-- **Technical Proofs & Links**: GitHub Repositories: https://github.com/silveremartin-dev/`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/SwarmForge`
   },
 
   praxis: {
@@ -293,11 +293,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Retargeting bimanuel autonome & Détection de collisions** : Conversion de vidéos monoculaires en démonstrations 3D manipulatoires avec retargeting direct vers mains robotiques (Unitree H1, Tesla Optimus Gen-2, ALOHA, Franka Panda) et respect strict des variétés de contact SDF sans collision (L_SDF >= 0).
 - **Studio d'inspection 3D & Physique MuJoCo 3.x** : Studio web interactif (FastAPI, Three.js) avec lecteur vidéo synchronisé image par image (-1f/+1f), flux optique dense Farneback, décomposition en graphes de tâches et simulation physique directe sous MuJoCo 3.x.
 - **Audit de qualité automatisé & Export LeRobot** : Porte de validation avec notation rigoureuse (0-100, Grade A+), découpage multi-plans et export certifié au format Hugging Face LeRobot (tables Apache Parquet et modèles Wavefront OBJ).
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Studio Web opérationnel 1-clic.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Praxis | Studio Web opérationnel 1-clic.`,
     detailsEn: `- **Autonomous Bimanual Retargeting & Collision-Free Manifolds**: Conversion of monocular demonstration videos into 3D manipulation digital twins retargeted directly to robot hands (Unitree H1, Tesla Optimus Gen-2, ALOHA, Franka Panda) under strict zero-penetration SDF collision constraints (L_SDF >= 0).
 - **Interactive 3D Studio & Live MuJoCo 3.x Physics**: Browser inspection studio (FastAPI, Three.js) featuring synchronized frame-by-frame scrubbing (-1f/+1f), dense Farneback optical flow velocity tracking, task graph extraction, and forward physics simulation in MuJoCo 3.x.
 - **Automated Demonstration Audit & LeRobot Export**: Ingestion quality gate with objective scoring (0-100, Grade A+), multi-shot continuous slicing, and certified export to Hugging Face LeRobot format (Apache Parquet tables and Wavefront OBJ meshes).
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | 1-Click Operational Web Studio.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Praxis | 1-Click Operational Web Studio.`
   },
 
   volumen: {
@@ -310,11 +310,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Calcul intensif & Streaming out-of-core (5-10 To)** : Architecture Rust moderne exploitant le parallélisme multithread Rayon, la vectorisation SIMD et un cache LRU thread-safe pour streamer à la volée les volumes massifs de tomographie synchrotron XPCT (ESRF) sans saturation mémoire.
 - **Déroulement continu par spirale d'Archimède** : Algorithme analytique de déroulement par variétés en spirale éliminant les distorsions de cordes polygonales et résolvant le goulot d'étranglement historique du saut de feuillet (sheet-switching).
 - **Interopérabilité villa & Streaming PyTorch** : Remplacement direct des ray-casters C++ historiques (vc_render), support des formats Wavefront OBJ et réseaux réguliers VC3D tifxyz, avec API de streaming mémoire zero-copy vers PyTorch.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Compatible monorepo officiel ScrollPrize/villa et 27 tests unitaires passants à 100%.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Volumen | Compatible monorepo officiel ScrollPrize/villa et 27 tests unitaires passants à 100%.`,
     detailsEn: `- **Intensive Computing & Out-of-Core Streaming (5-10 TB)**: Modern Rust architecture leveraging Rayon multithreading, SIMD vectorization, and thread-safe LRU caching to stream massive synchrotron XPCT tomographic volumes (ESRF) on-demand with bounded RAM footprint.
 - **Continuous Archimedean Spiral Unrolling**: Analytical manifold unrolling eliminating polygonal chordal distortion and solving the persistent pyrolyzed sheet-switching bottleneck of traditional segmenters.
 - **villa Ecosystem Alignment & PyTorch Streaming**: Drop-in replacement for legacy C++ ray-casters (vc_render), full support for Wavefront OBJ and VC3D tifxyz lattices, with zero-copy in-memory streaming API into PyTorch.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | Fully compatible with ScrollPrize/villa monorepo and 27 passing automated tests.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Volumen | Fully compatible with ScrollPrize/villa monorepo and 27 passing automated tests.`
   },
 
   openprimer: {
@@ -344,11 +344,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Cinématique de plume médiévale & Vectorisation** : Modélisation physique du biseau de plume à 40° sur crêtes EDT (Euclidean Distance Transform) et loi du minimum jerk de Flash & Hogan pour reconstituer les trajectoires spatio-temporelles continues (offline-to-online derendering).
 - **Suite multi-paradigme de vision** : Comparaison de 5 méthodes indépendantes (plume physique, squelette Euler-Bernoulli, U-Net Scribal Flow, Meta DINOv2 ViT et Google InkSight) pour une analyse robuste des tracés et ligatures.
 - **Découverte d'alphabets émergents & Diagnostics formels** : Regroupement non supervisé des allographes par clustering HDBSCAN sur descripteurs géométriques et embeddings DINOv2, validé par un banc de tests théoriques (entropie de Shannon H1/H2, exposant de Hurst DFA, compression LZMA, automates finis de Markov).
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Première translittération émergente complète du Codex Seraphinianus.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/VoynichDuctus | Première translittération émergente complète du Codex Seraphinianus.`,
     detailsEn: `- **Medieval Quill Mechanics & Vectorization**: Physical broad-nib modeling (40° bevel) on Euclidean Distance Transform (EDT) ridges and Flash & Hogan minimum jerk optimization to reconstruct continuous spat-temporal trajectories (offline-to-online derendering).
 - **Multi-Paradigm Vision Suite**: Systematic comparison of 5 independent methods (Physical Quill, Euler-Bernoulli skeleton, U-Net Scribal Flow, Meta DINOv2 ViT, and Google InkSight) to analyze complex ligatures and glyph geometries.
 - **Unsupervised Alphabet Discovery & Formal Diagnostics**: Unsupervised allograph clustering via HDBSCAN on geometric descriptors and DINOv2 embeddings, benchmarked against rigorous information-theoretic criteria (Shannon entropy H1/H2, Hurst DFA, LZMA, Markov finite state automata).
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | First complete emergent transliteration of the Codex Seraphinianus.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/VoynichDuctus | First complete emergent transliteration of the Codex Seraphinianus.`
   },
 
   artstylometry: {
@@ -361,11 +361,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Ingestion massive IIIF & Traitement gigapixel** : Moissonnage automatisé de 12 300+ œuvres en ultra-haute résolution via les API IIIF de 14 institutions majeures (Louvre, Met, Rijksmuseum, National Gallery) et pipeline de données Parquet/Arrow.
 - **Extraction stylistique profonde & Cartographies intra-toile** : Encodage d'empreintes par vision transformer (Meta DINOv2) et matrices de Gram, réductions de variétés UMAP et cartographie d'attribution spatiale par distances de Mahalanobis isolant les mains d'assistants d'atelier.
 - **Portail d'audit visuel & Variété 3D** : Dashboard web interactif avec manifold 3D de 9 300+ toiles, analyse comparative de 12 ateliers historiques (Léonard, Rembrandt, Rubens) et détection de 108 divergences d'attribution documentées.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | 37 tests unitaires passants et portail d'audit interactif.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ArtStylometry | 37 tests unitaires passants et portail d'audit interactif.`,
     detailsEn: `- **Massive IIIF Ingestion & Gigapixel Processing**: Automated harvesting of 12,300+ ultra-high-resolution paintings via IIIF APIs from 14 leading museums (Louvre, Met, Rijksmuseum, National Gallery) backed by a Parquet/Arrow data pipeline.
 - **Deep Stylistic Encoding & Spatial Heatmaps**: Feature extraction leveraging Meta DINOv2 vision transformers and Gram matrices, coupled with UMAP manifold reduction and Mahalanobis spatial distance heatmaps isolating workshop pupil interventions.
 - **Visual Audit Portal & 3D Manifold**: Interactive web portal showcasing a 3D manifold of 9,300+ artworks, comparative auditing across 12 historical ateliers (Leonardo, Rembrandt, Rubens), and tracking 108 documented connoisseurship divergences.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | 37 passing unit tests and interactive audit studio.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ArtStylometry | 37 passing unit tests and interactive audit studio.`
   },
 
   nisaba: {
@@ -378,11 +378,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Compilation tabulaire & Big Data historique** : Ingestion et structuration des 135 253 tablettes du corpus CDLI dans un moteur colonnaire ultra-rapide (DuckDB, Apache Parquet), avec conversion métrologique sumérienne automatisée (capacités gur/sila, poids gú/ma-na).
 - **Graphes prosopographiques & Datation de tablettes brisées** : Moteur chronologique résolvant les dates manquantes des tablettes endommagées par recoupement de réseaux d'administrateurs royaux sur 398 000 transactions administratives de la période Ur III.
 - **Détection de fragments & Comptabilité en partie double** : Algorithmes de réconciliation découvrant les jointures physiques et virtuelles de fragments dispersés entre musées mondiaux et audit automatisé des bilans comptables d'empire.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Explorateur web interactif, visualiseur de graphe réseau et 76 tests validés.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Nisaba | Explorateur web interactif, visualiseur de graphe réseau et 76 tests validés.`,
     detailsEn: `- **Columnar Compilation & Historical Big Data**: Parsing and transformation of 135,253 CDLI tablets into high-throughput columnar storage (DuckDB, Apache Parquet) with automated ancient Sumerian metrology conversions (capacity, mass).
 - **Prosopography Graphs & Damaged Tablet Dating**: Chronological solver recovering missing dates on fractured tablets through administrative network intersections across 398,000 Ur III economic transactions.
 - **Fragment Join Discovery & Double-Entry Accounting**: Reconciliation algorithms identifying physical and virtual joins of fragments split across global museums and automated balance sheet auditing for imperial bureaus.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | Interactive web dossier explorer, network graph visualizer, and 76 passing tests.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Nisaba | Interactive web dossier explorer, network graph visualizer, and 76 passing tests.`
   },
 
   eternity: {
@@ -395,11 +395,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Moteur primitif ultra-bas niveau & Zero-Heap** : Représentation scalaire compacte 64 bits (PiecePrimitive & BoardPrimitive) avec rotations et tests d'adjacence en O(1) sans aucune allocation mémoire dans la boucle de recherche critique.
 - **Accélération matérielle GPU (TornadoVM)** : Compilation à la volée de batchs d'évaluation vers des noyaux GPU OpenCL/PTX, couplée à un solveur hybride (Backtracking MCV, Monte Carlo Tree Search / UCT, Recuit Simulé).
 - **Architecture distribuée & Débit record** : Serveur maître de distribution des partitions de recherche via TCP hardened (anti-RCE ObjectInputFilter), gRPC/FlatBuffers zéro-copie, file de tâches Redis asynchrone, et débit de plus de 21 millions d'évaluations/seconde par cœur CPU.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Suite de tests automatisés : 85 tests unitaires et d'intégration à 100% de succès.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Eternity | Suite de tests automatisés : 85 tests unitaires et d'intégration à 100% de succès.`,
     detailsEn: `- **Ultra Low-Level Primitive Engine & Zero-Heap**: Compact 64-bit scalar tile representation (PiecePrimitive & BoardPrimitive) enabling O(1) rotations and edge checks with zero memory allocation in the critical search hot loop.
 - **Hardware GPU Acceleration (TornadoVM)**: JIT compilation of evaluation candidate batches into OpenCL/PTX GPU kernels, coupled with a hybrid solver engine (MCV Backtracking, Monte Carlo Tree Search / UCT, Simulated Annealing).
 - **Distributed Topology & Throughput**: Central cluster coordinator distributing puzzle sub-spaces via hardened TCP sockets (ObjectInputFilter anti-RCE), zero-copy gRPC/FlatBuffers, asynchronous Redis queue, achieving over 21 Million candidate evaluations per second per CPU core.
-- **Technical Proofs & Links**: GitHub Repositories: https://github.com/silveremartin-dev/ | Automated Test Suite: 85 unit and integration tests passing at 100%.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Eternity | Automated Test Suite: 85 unit and integration tests passing at 100%.`
   },
 
   nexuslayer: {
@@ -412,11 +412,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Éditeur visuel de schémas & Navigation interactive** : Conception intuitive en glisser-déposer de tables, colonnes et relations PK/FK couplée à un navigateur de données avec filtrage en temps réel et support multilingue (5 langues).
 - **Architecture modulaire & Client lourd JavaFX 21** : Découplage complet en 3 modules (nexus-common, nexus-server, nexus-client), desktop JavaFX ergonomique et API REST Spring Boot 3.2 avec pool de connexions HikariCP.
 - **Sécurité d'entreprise & Infrastructure conteneurisée** : Chiffrement TLS/SSL, authentification par tokens JWT et hachage BCrypt, documentation OpenAPI 3.0 (Swagger UI) et orchestration Docker Compose avec PostgreSQL 16.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Pipeline CI/CD GitHub Actions opérationnel.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/NexusLayer | Pipeline CI/CD GitHub Actions opérationnel.`,
     detailsEn: `- **Visual Schema Designer & Interactive Navigator**: Drag-and-drop table, column, and PK/FK relationship mapping paired with a real-time filtered data browser and multi-language support (5 languages).
 - **Modular Multi-Module & JavaFX 21 Client**: Strict 3-module separation (nexus-common, nexus-server, nexus-client), responsive JavaFX desktop interface, and Spring Boot 3.2 REST API with HikariCP connection pooling.
 - **Enterprise Security & Containerized Infrastructure**: TLS/SSL encryption, JWT authentication, BCrypt password hashing, OpenAPI 3.0 documentation (Swagger UI), and Docker Compose environment with PostgreSQL 16.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | Automated GitHub Actions CI pipeline operational.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/NexusLayer | Automated GitHub Actions CI pipeline operational.`
   },
 
   jrobotics: {
@@ -463,11 +463,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Fusion multi-capteurs & Capture passive** : Acquisition continue sur smartphone Android et webcam PC (flux caméra POV, coordonnées GPS, vitesse, accéléromètre, capteur de luminosité anti-poche et fréquence cardiaque BLE).
 - **Curation VLM multimodale & Bouclier de confidentialité** : Évaluation esthétique (0-10) et rédaction de légendes contextuelles par Gemini 1.5 Flash, couplées à un filtre de confidentialité strict rejetant immédiatement écrans, documents financiers et intimité.
 - **Architecture FastAPI & Modes de publication** : Serveur backend asynchrone avec console d'approbation humaine (Human-in-the-Loop) et publication automatique sécurisée via Instagrapi et l'API officielle Meta Graph.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Intégration complète Android & FastAPI.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/AutoInsta | Intégration complète Android & FastAPI.`,
     detailsEn: `- **Multi-Sensor Fusion & Passive Ingestion**: Opportunistic capture across Android smartphones and PC webcams (POV image buffers, GPS location, velocity, accelerometer, ambient light dark filter, and BLE heart rate).
 - **Multimodal VLM Curation & Zero-Tolerance Privacy**: Aesthetic scoring (0-10) and narrative caption synthesis via Gemini 1.5 Flash, backed by an automated privacy shield discarding private screens, financial documents, and nudity.
 - **FastAPI Architecture & Publishing Gateways**: Asynchronous backend server featuring a human-in-the-loop review queue and automated multi-gateway publishing via Instagrapi and official Meta Graph API.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | End-to-end Android & FastAPI operational pipeline.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/AutoInsta | End-to-end Android & FastAPI operational pipeline.`
   },
 
   helloapply: {
@@ -514,11 +514,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Matrice sémantique C1V1C2V2 & Syntaxe SVO** : Système linguistique logique basé sur une matrice prédicative à 4 phonèmes réguliers sans exception et grammaire SVO formelle avec aspects et modaux univoques.
 - **Moteur d'analyse & Synthétiseur vocal autonome** : Modules Python d'analyse morphologique, transcription phonétique IPA, traduction bidirectionnelle (FR/EN/Lumina) et synthétiseur vocal TTS autonome générant des fichiers WAV à résonance formantique.
 - **Lumina Web Studio interactif bilingue** : Application web complète (FR/EN) avec forge sémantique interactive, validation phonotactique en temps réel, dictée vocale, prononciation audio et lecteur synchronisé.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | 23 tests de validation passants et lanceur 1-clic.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Lumina | 23 tests de validation passants et lanceur 1-clic.`,
     detailsEn: `- **C1V1C2V2 Semantic Matrix & SVO Syntax**: Logical linguistic framework founded on a 4-phoneme predicative root matrix with zero exceptions and formal SVO grammar with unambiguous modal particles.
 - **Morphological Parsing & Standalone Voice Synthesizer**: Python engines for morphological parsing, IPA phonetic transcription, bidirectional FR/EN/Lumina translation, and a standalone formant-resonance WAV speech synthesizer (TTS).
 - **Bilingual Interactive Lumina Web Studio**: Complete web application (FR/EN) featuring an interactive semantic matrix forge, real-time phonotactic validation, voice dictation, speech playback, and synchronized reader.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | 23 passing validation tests and 1-click launcher.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Lumina | 23 passing validation tests and 1-click launcher.`
   },
 
   lembas: {
@@ -531,11 +531,11 @@ const MASTER_TECHNICAL_PROJECTS = {
     detailsFr: `- **Traducteur & Transcription calligraphique automatique** : « Miroir de Galadriel » assurant la traduction Français <-> Elfe avec rendu calligraphique instantané en écriture runique Tengwar Annatar.
 - **Parcours pédagogique gamifié Duolingo-like** : « Chemin des Eldar » structurant l'apprentissage en leçons interactives progressives avec système de points d'expérience (XP) et séries quotidiennes (streaks).
 - **Moteur phonétique & Interface Glassmorphic** : Synthèse vocale intégrée (Web Speech API) respectant les règles phonologiques tolkieniennes, servie dans une interface web soignée en Glassmorphism.
-- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/ | Application web autonome sans dépendance serveur.`,
+- **Preuves & Liens** : Dépôt GitHub : https://github.com/silveremartin-dev/Lembas | Application web autonome sans dépendance serveur.`,
     detailsEn: `- **Translator & Automated Calligraphic Transcription**: "Mirror of Galadriel" delivering French <-> Elvish translation with real-time calligraphic rendering in Tengwar Annatar runic script.
 - **Gamified Duolingo-Style Curriculum**: "Path of the Eldar" organizing progressive interactive lessons reinforced with experience points (XP) and daily streaks.
 - **Phonetic Speech Engine & Glassmorphic UI**: Integrated speech synthesis (Web Speech API) implementing Tolkienian phonological rules within a refined modern Glassmorphism web design system.
-- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/ | Fully standalone client-side web application.`
+- **Technical Proofs & Links**: GitHub Repository: https://github.com/silveremartin-dev/Lembas | Fully standalone client-side web application.`
   }
 };
 
@@ -1108,7 +1108,7 @@ function projectEntryToCard(key, indexNum, lang = "fr") {
   const rawDetails = (isEn ? p.detailsEn : p.detailsFr) || "";
   const bullets = rawDetails
     .split("\n")
-    .map(l => l.trim().replace(/^[-*•]\s*/, ""))
+    .map(l => l.trim().replace(/^(?:[-•]\s*|\*\s+)/, ""))
     .filter(Boolean);
   return {
     title: `${indexNum}. ${cleanTitle}`,
@@ -1190,12 +1190,46 @@ function enrichDossierDefaults(dossier, lang = "fr", selectedProjectKeys = null,
     }
   };
 
-  // Ensure every project card has numbered title & non-empty bullets
+  // Ensure every project card has numbered title, non-empty bullets, and its canonical GitHub/live link
+  const ensureProjectCardLink = (card) => {
+    if (!card || !Array.isArray(card.bullets)) return;
+    const titleNorm = (card.title || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    let matchedKey = null;
+    for (const k of Object.keys(MASTER_TECHNICAL_PROJECTS)) {
+      if (titleNorm.includes(k)) {
+        matchedKey = k;
+        break;
+      }
+    }
+    if (!matchedKey) return;
+    const proj = MASTER_TECHNICAL_PROJECTS[matchedKey];
+    const details = (isEn ? proj.detailsEn : proj.detailsFr) || "";
+    const urlMatch = details.match(/https?:\/\/[^\s|]+/);
+    if (!urlMatch) return;
+    const canonicalUrl = urlMatch[0].replace(/[.,;]+$/, "");
+
+    // Replace bare profile URL with the specific project repo URL if present
+    card.bullets = card.bullets.map(b =>
+      String(b || "").replace(/https?:\/\/github\.com\/silveremartin-dev\/?(?=\s|$|[.,;)|])/gi, canonicalUrl)
+    );
+
+    // If no bullet contains any link at all, append the canonical repo URL to the last bullet
+    const hasLink = card.bullets.some(b => /https?:\/\/|github\.com\/|openprimer\.app/i.test(b));
+    if (!hasLink && card.bullets.length > 0) {
+      const label = isEn ? "Repository" : "Dépôt";
+      const lastIdx = card.bullets.length - 1;
+      const last = card.bullets[lastIdx].trim().replace(/\.$/, "");
+      card.bullets[lastIdx] = `${last}. ${label}: ${canonicalUrl}`;
+    }
+  };
+
   out.technical_brief.projects_part1.forEach((p, i) => {
     if (!/^\d+\.\s/.test(p.title || "")) p.title = `${i + 1}. ${p.title || ""}`;
+    ensureProjectCardLink(p);
   });
   out.technical_brief.projects_part2.forEach((p, i) => {
     if (!/^\d+\.\s/.test(p.title || "")) p.title = `${i + 5}. ${p.title || ""}`;
+    ensureProjectCardLink(p);
   });
 
   // Programmatic JScience -> Episteme shield across entire JSON
