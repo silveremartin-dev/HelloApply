@@ -1,10 +1,15 @@
 /**
  * HelloApply: Cloud Edition - Executive Dossier Renderer (Typst-Grade Google Docs + PDF Engine)
- * VERSION: 7.0.0
+ * VERSION: 7.1.0
  *
  * Renders a structured 4-page Executive Dossier (2-page CV + 2-page Technical Background Brief)
  * matching the visual hierarchy, typography, multi-column cards, callout boxes, and density of
  * the reference Typst templates (CV_Manager_Architect_Developer_EN.typ / FR.typ).
+ *
+ * New in v7.1.0:
+ * - Adaptive Density-Based Typography Scaling: Automatically estimates vertical fill for each page
+ *   and scales font sizes & spacing independently for the CV (Pages 1-2, shared scale) and the
+ *   Technical Brief (Pages 3-4, shared scale) so pages are cleanly filled without bottom emptiness.
  *
  * Uses DocumentApp for fast, reliable structural construction + a single Docs v1 API batchUpdate
  * pass for precision per-side borders (3pt left accent bars, blue section underlines, borderless
@@ -146,9 +151,349 @@ const DOSSIER_LAYOUT_PROFILES = {
   }
 };
 
+const DOSSIER_ADAPTIVE_BOUNDS = {
+  cvMinScale: 0.84,
+  cvMaxScale: 1.22,
+  tbMinScale: 0.85,
+  tbMaxScale: 1.24,
+  scaleStep: 0.02,
+  targetFillRatio: 0.94,      // Aim for ~94% of usable A4 height (backed by exact PDF page-count fallback)
+  page2TargetFillRatio: 0.88, // Gentle vertical spacing boost on Page 2 when lighter than Page 1 (same font size)
+  footerReservePt: 18         // Running footer vertical reserve on A4 (841.89pt)
+};
+
+function round1_(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function round2_(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function clamp_(n, min, max) {
+  return Math.max(min, Math.min(max, n));
+}
+
+/**
+ * Builds a complete layout configuration by scaling the standard profile independently
+ * for Pages 1-2 (cvScale) and Pages 3-4 (tbScale), preserving typographic consistency
+ * within each 2-page pair.
+ */
+function buildScaledDossierConfig(cvScale, tbScale, opts) {
+  const base = DOSSIER_LAYOUT_PROFILES.standard;
+  const o = opts || {};
+  const cs = clamp_(cvScale || 1.0, DOSSIER_ADAPTIVE_BOUNDS.cvMinScale, DOSSIER_ADAPTIVE_BOUNDS.cvMaxScale);
+  const ts = clamp_(tbScale || 1.0, DOSSIER_ADAPTIVE_BOUNDS.tbMinScale, DOSSIER_ADAPTIVE_BOUNDS.tbMaxScale);
+  const minScale = Math.min(cs, ts);
+
+  let marginTop = 32;
+  let marginBottom = 26;
+  let marginLeft = 34;
+  let marginRight = 34;
+  if (minScale < 0.90) {
+    marginTop = 20;
+    marginBottom = 18;
+    marginLeft = 26;
+    marginRight = 26;
+  } else if (minScale < 0.96) {
+    marginTop = 26;
+    marginBottom = 22;
+    marginLeft = 30;
+    marginRight = 30;
+  }
+
+  return {
+    fontFamily: base.fontFamily,
+    cvScale: round2_(cs),
+    tbScale: round2_(ts),
+    marginTop: marginTop,
+    marginBottom: marginBottom,
+    marginLeft: marginLeft,
+    marginRight: marginRight,
+    // Pages 1 & 2 (CV) — unified scale across both CV pages
+    nameSize: round1_(base.nameSize * cs),
+    headlineSize: round1_(base.headlineSize * cs),
+    contactSize: round1_(base.contactSize * cs),
+    sectionSize: round1_(base.sectionSize * cs),
+    expRoleSize: round1_(base.expRoleSize * cs),
+    expDateSize: round1_(base.expDateSize * cs),
+    bodySize: round1_(base.bodySize * cs),
+    pillarTitleSize: round1_(base.pillarTitleSize * cs),
+    pillarBodySize: round1_(base.pillarBodySize * cs),
+    eduDetailSize: round1_(base.eduDetailSize * cs),
+    lineSpacing: round2_(clamp_(base.lineSpacing + (cs - 1.0) * 0.35, 1.03, 1.24)),
+    sectionBefore: round1_(clamp_(base.sectionBefore * Math.pow(cs, 1.4), 4.0, 14.0)),
+    sectionAfter: round1_(clamp_(base.sectionAfter * cs, 1.5, 5.0)),
+    expBefore: 0,
+    expPadBottom: round1_(o.expPadBottom || 0),
+    page2ExpPadBottom: round1_(o.page2ExpPadBottom || 0),
+    page2EduBeforeBonus: round1_(o.page2EduBeforeBonus || 0),
+    bulletAfter: round1_(clamp_(base.bulletAfter * Math.pow(cs, 1.6), 0.4, 3.2)),
+    cardPadV: round1_(clamp_(base.cardPadV * Math.pow(cs, 1.3), 2.5, 8.5)),
+    cardPadH: round1_(clamp_(base.cardPadH * Math.pow(cs, 0.5), 5.5, 9.0)),
+    // Pages 3 & 4 (Technical Background Brief) — unified scale across both portfolio pages
+    tbTitleSize: round1_(base.tbTitleSize * ts),
+    tbSubtitleSize: round1_(base.tbSubtitleSize * ts),
+    tbContactSize: round1_(base.tbContactSize * ts),
+    tbScopeSize: round1_(base.tbScopeSize * ts),
+    tbSectionSize: round1_(base.tbSectionSize * ts),
+    tbSectionBefore: round1_(clamp_(base.sectionBefore * Math.pow(ts, 1.4), 4.0, 14.0)),
+    tbSectionAfter: round1_(clamp_(base.sectionAfter * ts, 1.5, 5.5)),
+    cardTitleSize: round1_(base.cardTitleSize * ts),
+    cardStackSize: round1_(base.cardStackSize * ts),
+    cardBodySize: round1_(base.cardBodySize * ts),
+    tbLineSpacing: round2_(clamp_(base.tbLineSpacing + (ts - 1.0) * 0.35, 1.08, 1.30)),
+    tbCardPadV: round1_(clamp_(base.tbCardPadV * Math.pow(ts, 1.5), 3.5, 12.0)),
+    tbCardGapSize: round1_(clamp_(base.tbCardGapSize * Math.pow(ts, 1.6), 3.0, 13.0)),
+    tbBulletAfter: round1_(clamp_(base.tbBulletAfter * Math.pow(ts, 1.5), 1.0, 4.5)),
+    tbExpertiseTitleSize: round1_(base.tbExpertiseTitleSize * ts),
+    tbExpertiseBodySize: round1_(base.tbExpertiseBodySize * ts)
+  };
+}
+
+function stripInlineMarkdown_(str) {
+  return String(str || "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*\n]+)\*/g, "$1")
+    .replace(/^>\s*/, "")
+    .trim();
+}
+
+/**
+ * Estimates rendered height (in pt) of a single paragraph in Google Docs (Roboto font).
+ * Calibrated directly against Google Docs A4 PDF exports of the Executive Dossier.
+ */
+function estimateParaHeightPt_(text, widthPt, fontSize, lineSpacing, spaceBefore, spaceAfter, charFactor) {
+  const clean = stripInlineMarkdown_(text);
+  const cf = charFactor || 0.425;
+  const cpl = Math.max(10, Math.floor(widthPt / (fontSize * cf)));
+  const lines = clean.length === 0 ? 1 : Math.max(1, Math.ceil(clean.length / cpl));
+  const lineH = fontSize * (lineSpacing || 1.1) * 1.08;
+  return lines * lineH + (spaceBefore || 0) + (spaceAfter || 0);
+}
+
+/**
+ * Estimates vertical height (in pt) of each page of the Executive Dossier for a given layout config.
+ * Calibrated against Google Docs A4 PDF output (595.28 x 841.89 pt, Roboto).
+ */
+function estimateDossierPageHeights(dossier, cfg, includeTechnicalNote) {
+  const pageHeight = 841.89;
+  const usableHeight = pageHeight - cfg.marginTop - cfg.marginBottom - DOSSIER_ADAPTIVE_BOUNDS.footerReservePt;
+  const contentWidth = 595.28 - cfg.marginLeft - cfg.marginRight;
+  const tableGap = 5.5; // Natural Google Docs inter-table vertical advance
+
+  const estSectionH = (size, before, after) =>
+    (size * 1.05 * 1.08) + before + after + 3.0; // includes 1.15pt border + 2pt padding
+
+  const estExpH = (exp, padBottom) => {
+    const dateColW = Math.min(126, Math.round(108 * Math.max(1, cfg.expDateSize / 8.1)));
+    const leftColW = contentWidth - dateColW;
+    const roleLine = (exp.role || "") + (exp.company ? ` — ${exp.company}` : "") + (exp.location ? ` (${exp.location})` : "");
+    let h = estimateParaHeightPt_(roleLine, leftColW, cfg.expRoleSize, 1.05, 0, 1.5, 0.45);
+    if (exp.intro && exp.intro.trim()) {
+      h += estimateParaHeightPt_(exp.intro, contentWidth, cfg.bodySize, cfg.lineSpacing, 0, 1.2, 0.425);
+    }
+    (exp.bullets || []).forEach(b => {
+      h += estimateParaHeightPt_("• " + b, contentWidth - 9, cfg.bodySize, cfg.lineSpacing, 0, cfg.bulletAfter, 0.425);
+    });
+    if (exp.environment && exp.environment.trim()) {
+      h += estimateParaHeightPt_("• Environnement : " + exp.environment, contentWidth - 9, cfg.bodySize - 0.1, cfg.lineSpacing, 0, 0, 0.425);
+    }
+    return h + (padBottom || 0) + tableGap;
+  };
+
+  // --- PAGE 1 ---
+  let page1 = 0;
+  page1 += estimateParaHeightPt_("CANDIDATE FULL NAME", contentWidth, cfg.nameSize, 1.05, 0, 1.5, 0.54);
+  page1 += estimateParaHeightPt_(dossier.headline || "HEADLINE", contentWidth, cfg.headlineSize, 1.08, 0, 2.0, 0.50);
+  page1 += estimateParaHeightPt_("Location | Phone | Email", contentWidth, cfg.contactSize, 1.05, 0, 0.5, 0.44);
+  page1 += estimateParaHeightPt_("LinkedIn | GitHub", contentWidth, cfg.contactSize, 1.05, 0, 4.5, 0.44);
+
+  // Executive summary callout
+  const calloutW = contentWidth - (cfg.cardPadH * 2 + 1);
+  page1 += estimateParaHeightPt_(dossier.executive_summary || "", calloutW, cfg.bodySize, cfg.lineSpacing, 0, 0, 0.425) + cfg.cardPadV * 2 + tableGap;
+
+  // Pillars section + 3-column grid
+  page1 += estSectionH(cfg.sectionSize, cfg.sectionBefore, cfg.sectionAfter);
+  const pillarColW = (contentWidth - 12) / 3 - Math.max(4, (cfg.cardPadH - 1.5) * 2);
+  let maxPillarH = 0;
+  (dossier.competency_pillars || []).forEach(pillar => {
+    let ch = estimateParaHeightPt_(pillar.title || "", pillarColW, cfg.pillarTitleSize, 1.05, 0, 2.0, 0.45);
+    (pillar.bullets || []).forEach(b => {
+      ch += estimateParaHeightPt_("• " + b, pillarColW - 8, cfg.pillarBodySize, cfg.lineSpacing - 0.02, 0, cfg.bulletAfter, 0.425);
+    });
+    if (ch > maxPillarH) maxPillarH = ch;
+  });
+  page1 += maxPillarH + cfg.cardPadV * 2 + tableGap;
+
+  // Experiences Page 1
+  page1 += estSectionH(cfg.sectionSize, cfg.sectionBefore, cfg.sectionAfter);
+  (dossier.experiences_page1 || []).forEach(exp => {
+    page1 += estExpH(exp, cfg.expPadBottom || 0);
+  });
+
+  // --- PAGE 2 ---
+  let page2 = 0;
+  page2 += estSectionH(cfg.sectionSize, cfg.sectionBefore, cfg.sectionAfter);
+  const p2ExpPad = (cfg.page2ExpPadBottom || 0) + (cfg.expPadBottom || 0);
+  (dossier.experiences_page2 || []).forEach(exp => {
+    page2 += estExpH(exp, p2ExpPad);
+  });
+
+  page2 += estSectionH(cfg.sectionSize, cfg.sectionBefore + (cfg.page2EduBeforeBonus || 0), cfg.sectionAfter);
+  const eduColW = (contentWidth - 10) / 2 - cfg.cardPadH * 2;
+  let maxEduH = 0;
+  [dossier.education_left, dossier.education_right].forEach(block => {
+    if (!block) return;
+    let ch = estimateParaHeightPt_(block.title || "", eduColW, cfg.pillarTitleSize, 1.05, 0, 2.5, 0.45);
+    (block.items || []).forEach(item => {
+      const isLang = /langue|language/i.test(item.degree || "");
+      if (isLang) {
+        ch += estimateParaHeightPt_("• " + (item.degree || "") + ": " + (item.detail || ""), eduColW - 8, cfg.eduDetailSize + 0.2, cfg.lineSpacing, 1, 0.5, 0.425);
+      } else {
+        ch += estimateParaHeightPt_("• " + (item.degree || ""), eduColW - 8, cfg.pillarBodySize + 0.2, 1.05, 0.5, 0, 0.45);
+        if (item.detail) {
+          ch += estimateParaHeightPt_(item.detail, eduColW - 9, cfg.eduDetailSize, 1.05, 0, 1.5, 0.425);
+        }
+      }
+    });
+    if (ch > maxEduH) maxEduH = ch;
+  });
+  page2 += maxEduH + (cfg.cardPadV + 0.5) * 2 + tableGap;
+
+  // --- PAGES 3 & 4 ---
+  let page3 = 0;
+  let page4 = 0;
+  if (includeTechnicalNote && dossier.technical_brief) {
+    const tb = dossier.technical_brief;
+    const tbSecBefore = cfg.tbSectionBefore || cfg.sectionBefore;
+    const tbSecAfter = cfg.tbSectionAfter || cfg.sectionAfter;
+    const cardW = contentWidth - (cfg.cardPadH * 2 + 3);
+
+    const estProjectCardH = (proj) => {
+      let ch = estimateParaHeightPt_(proj.title || "", cardW, cfg.cardTitleSize, 1.05, 0, 1.2, 0.45);
+      const stackArr = Array.isArray(proj.stack) ? proj.stack : (typeof proj.stack === "string" ? proj.stack.split(/[•,]/).map(s => s.trim()).filter(Boolean) : []);
+      if (stackArr.length > 0) {
+        ch += estimateParaHeightPt_("Stack : " + stackArr.join(" • "), cardW, cfg.cardStackSize, 1.05, 0, 2.0, 0.45);
+      }
+      if (proj.summary && proj.summary.trim()) {
+        ch += estimateParaHeightPt_(proj.summary, cardW, cfg.cardBodySize, cfg.tbLineSpacing, 0, 2.2, 0.425);
+      }
+      (proj.bullets || []).forEach(b => {
+        ch += estimateParaHeightPt_("• " + b, cardW - 9, cfg.cardBodySize - 0.1, cfg.tbLineSpacing, 0, cfg.tbBulletAfter, 0.425);
+      });
+      const gapH = cfg.tbCardGapSize * 1.08;
+      return ch + cfg.tbCardPadV * 2 + tableGap + gapH;
+    };
+
+    // Page 3
+    page3 += estimateParaHeightPt_("NOTE DE RÉALISATION TECHNIQUE & PORTFOLIO PROJETS", contentWidth, cfg.tbTitleSize, 1.05, 0, 2.0, 0.52);
+    page3 += estimateParaHeightPt_(tb.subtitle || "SUBTITLE", contentWidth, cfg.tbSubtitleSize, 1.05, 0, 2.5, 0.50);
+    page3 += estimateParaHeightPt_("Dossier technique de référence destiné aux Directions Générales", contentWidth, cfg.tbContactSize, 1.05, 0, 1.0, 0.44);
+    page3 += estimateParaHeightPt_("Candidat | Phone | Email | GitHub", contentWidth, cfg.tbContactSize, 1.05, 0, 6.0, 0.44);
+    page3 += estimateParaHeightPt_(tb.scope || "", calloutW, cfg.tbScopeSize, cfg.tbLineSpacing, 0, 0, 0.425) + cfg.tbCardPadV * 2 + tableGap;
+    page3 += estSectionH(cfg.tbSectionSize, tbSecBefore, tbSecAfter);
+    (tb.projects_part1 || []).forEach(proj => {
+      page3 += estProjectCardH(proj);
+    });
+
+    // Page 4
+    page4 += estSectionH(cfg.tbSectionSize, tbSecBefore, tbSecAfter);
+    (tb.projects_part2 || []).forEach(proj => {
+      page4 += estProjectCardH(proj);
+    });
+    page4 += estSectionH(cfg.tbSectionSize, tbSecBefore, tbSecAfter);
+    const expBoxColW = contentWidth / 2 - (cfg.cardPadH + 1) * 2;
+    let maxExpBoxH = 0;
+    [tb.expertise_left, tb.expertise_right].forEach(block => {
+      if (!block) return;
+      let ch = estimateParaHeightPt_(block.title || "", expBoxColW, cfg.tbExpertiseTitleSize, 1.05, 0, 2.5, 0.45);
+      (block.bullets || []).forEach(b => {
+        ch += estimateParaHeightPt_("• " + b, expBoxColW - 9, cfg.tbExpertiseBodySize, cfg.tbLineSpacing, 0, cfg.tbBulletAfter, 0.425);
+      });
+      if (ch > maxExpBoxH) maxExpBoxH = ch;
+    });
+    page4 += maxExpBoxH + (cfg.tbCardPadV + 1) * 2 + tableGap;
+    page4 += estimateParaHeightPt_("Closing note", contentWidth, cfg.tbContactSize - 0.3, 1.05, 6, 0, 0.44);
+  }
+
+  return {
+    page1: round1_(page1),
+    page2: round1_(page2),
+    page3: round1_(page3),
+    page4: round1_(page4),
+    usableHeight: round1_(usableHeight)
+  };
+}
+
+/**
+ * Computes optimal density-adaptive layout scales:
+ * - cvScale shared across Pages 1 & 2 (so CV font size stays consistent across both pages)
+ * - tbScale shared across Pages 3 & 4 (independent from CV, consistent across both portfolio pages)
+ * - Gentle vertical spacing balance on Page 2 when Page 2 has less content than Page 1
+ */
+function computeAdaptiveDossierConfig(dossier, includeTechnicalNote) {
+  const b = DOSSIER_ADAPTIVE_BOUNDS;
+
+  // 1. Find highest cvScale where both Page 1 and Page 2 fit within targetFillRatio
+  let bestCvScale = b.cvMinScale;
+  for (let s = b.cvMaxScale; s >= b.cvMinScale - 0.001; s = round2_(s - b.scaleStep)) {
+    const testCfg = buildScaledDossierConfig(s, 1.0);
+    const est = estimateDossierPageHeights(dossier, testCfg, false);
+    const maxCvH = Math.max(est.page1, est.page2);
+    if (maxCvH <= est.usableHeight * b.targetFillRatio) {
+      bestCvScale = s;
+      break;
+    }
+  }
+
+  // 2. Find highest tbScale where both Page 3 and Page 4 fit within targetFillRatio
+  let bestTbScale = 1.0;
+  if (includeTechnicalNote && dossier.technical_brief) {
+    bestTbScale = b.tbMinScale;
+    for (let s = b.tbMaxScale; s >= b.tbMinScale - 0.001; s = round2_(s - b.scaleStep)) {
+      const testCfg = buildScaledDossierConfig(bestCvScale, s);
+      const est = estimateDossierPageHeights(dossier, testCfg, true);
+      const maxTbH = Math.max(est.page3, est.page4);
+      if (maxTbH <= est.usableHeight * b.targetFillRatio) {
+        bestTbScale = s;
+        break;
+      }
+    }
+  }
+
+  // 3. Gentle vertical breathing room on Page 2 if it's noticeably lighter than Page 1 (same font size!)
+  let page2ExpPadBottom = 0;
+  let page2EduBeforeBonus = 0;
+  const prelimCfg = buildScaledDossierConfig(bestCvScale, bestTbScale);
+  const prelimEst = estimateDossierPageHeights(dossier, prelimCfg, includeTechnicalNote);
+  const p2Spare = prelimEst.usableHeight * b.page2TargetFillRatio - prelimEst.page2;
+  const p2ExpCount = (dossier.experiences_page2 || []).length;
+  if (p2Spare > 30 && p2ExpCount > 0) {
+    // Distribute a subtle fraction of spare space so Page 2 feels balanced without looking stretched
+    page2ExpPadBottom = round1_(clamp_((p2Spare * 0.50) / p2ExpCount, 0, 11.0));
+    page2EduBeforeBonus = round1_(clamp_(p2Spare * 0.14, 0, 12.0));
+  }
+
+  const finalCfg = buildScaledDossierConfig(bestCvScale, bestTbScale, {
+    page2ExpPadBottom: page2ExpPadBottom,
+    page2EduBeforeBonus: page2EduBeforeBonus
+  });
+  const finalEst = estimateDossierPageHeights(dossier, finalCfg, includeTechnicalNote);
+
+  return {
+    cvScale: bestCvScale,
+    tbScale: bestTbScale,
+    cfg: finalCfg,
+    estimates: finalEst
+  };
+}
+
 /**
  * Generates an editable Google Doc and calibrated 4-page PDF from a structured executive dossier object.
- * Automatically calibrates typography (standard -> compact -> ultraCompact) to hit the exact page budget.
+ * Automatically adapts typography scales independently for CV (Pages 1-2) and Technical Brief (Pages 3-4)
+ * based on text density, then verifies exact PDF page count and steps down cleanly if any page overflows.
  *
  * @param {Folder} inputFolder
  * @param {Folder} outputFolder
@@ -165,14 +510,49 @@ function generateExecutiveDossierFiles(inputFolder, outputFolder, templateName, 
   const docId = copy.getId();
 
   const targetPages = includeTechnicalNote ? 4 : 2;
-  const profilesToTry = ["standard", "compact", "ultraCompact"];
+  const adaptive = computeAdaptiveDossierConfig(dossier, includeTechnicalNote);
+  const est = adaptive.estimates;
+
+  console.log(
+    `[DOSSIER RENDERER] Adaptive density estimate (usable ${est.usableHeight}pt): ` +
+    `P1=${est.page1}pt (${Math.round(est.page1 / est.usableHeight * 100)}%), ` +
+    `P2=${est.page2}pt (${Math.round(est.page2 / est.usableHeight * 100)}%) [cvScale=${adaptive.cvScale}] | ` +
+    `P3=${est.page3}pt (${Math.round(est.page3 / est.usableHeight * 100)}%), ` +
+    `P4=${est.page4}pt (${Math.round(est.page4 / est.usableHeight * 100)}%) [tbScale=${adaptive.tbScale}]`
+  );
+
+  // Ordered candidates: density-optimal first, then gentle step-downs only if PDF overflows targetPages
+  const candidates = [
+    {
+      label: `adaptive(cv=${adaptive.cvScale}, tb=${adaptive.tbScale})`,
+      cfg: adaptive.cfg
+    },
+    {
+      label: `adaptive-step1(cv=${round2_(adaptive.cvScale * 0.95)}, tb=${round2_(adaptive.tbScale * 0.95)})`,
+      cfg: buildScaledDossierConfig(adaptive.cvScale * 0.95, adaptive.tbScale * 0.95, {
+        page2ExpPadBottom: adaptive.cfg.page2ExpPadBottom * 0.6,
+        page2EduBeforeBonus: adaptive.cfg.page2EduBeforeBonus * 0.6
+      })
+    },
+    {
+      label: `adaptive-step2(cv=${round2_(adaptive.cvScale * 0.90)}, tb=${round2_(adaptive.tbScale * 0.90)})`,
+      cfg: buildScaledDossierConfig(adaptive.cvScale * 0.90, adaptive.tbScale * 0.90)
+    },
+    {
+      label: "compact",
+      cfg: DOSSIER_LAYOUT_PROFILES.compact
+    },
+    {
+      label: "ultraCompact",
+      cfg: DOSSIER_LAYOUT_PROFILES.ultraCompact
+    }
+  ];
+
   let finalPageCount = targetPages;
 
-  for (let i = 0; i < profilesToTry.length; i++) {
-    const profileName = profilesToTry[i];
-    const cfg = DOSSIER_LAYOUT_PROFILES[profileName];
-
-    renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote);
+  for (let i = 0; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    renderExecutiveDossierToDoc(docId, dossier, candidate.cfg, includeTechnicalNote);
 
     let measuredPages = targetPages;
     try {
@@ -181,11 +561,11 @@ function generateExecutiveDossierFiles(inputFolder, outputFolder, templateName, 
       measuredPages = getPdfPageCount(tempFile.getId());
       tempFile.setTrashed(true);
     } catch (e) {
-      console.warn(`[DOSSIER RENDERER] Could not measure PDF page count (${profileName}): ${e.message}`);
+      console.warn(`[DOSSIER RENDERER] Could not measure PDF page count (${candidate.label}): ${e.message}`);
     }
 
     finalPageCount = measuredPages;
-    console.log(`[DOSSIER RENDERER] Profile "${profileName}" -> ${measuredPages} page(s) (target: ${targetPages}).`);
+    console.log(`[DOSSIER RENDERER] Layout "${candidate.label}" -> ${measuredPages} page(s) (target: ${targetPages}).`);
 
     if (measuredPages <= targetPages) {
       break;
@@ -259,7 +639,7 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
   const exp1Title = isEn ? "PROFESSIONAL EXPERIENCE (1/2)" : "EXPÉRIENCES PROFESSIONNELLES (1/2)";
   addSectionTitle(body, exp1Title, cfg, sectionTitlesSet);
   (dossier.experiences_page1 || []).forEach(exp => {
-    addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs);
+    addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs, cfg.expPadBottom || 0);
   });
 
   // =========================================================================
@@ -269,12 +649,13 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
 
   const exp2Title = isEn ? "PROFESSIONAL EXPERIENCE (2/2 - CONTINUED)" : "EXPÉRIENCES PROFESSIONNELLES (2/2 - SUITE)";
   addSectionTitle(body, exp2Title, cfg, sectionTitlesSet);
+  const p2ExpPadBottom = (cfg.expPadBottom || 0) + (cfg.page2ExpPadBottom || 0);
   (dossier.experiences_page2 || []).forEach(exp => {
-    addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs);
+    addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs, p2ExpPadBottom);
   });
 
   const eduTitle = isEn ? "EDUCATION & CREDENTIALS" : "FORMATION ACADÉMIQUE & DIPLÔMES";
-  addSectionTitle(body, eduTitle, cfg, sectionTitlesSet);
+  addSectionTitle(body, eduTitle, cfg, sectionTitlesSet, null, cfg.sectionBefore + (cfg.page2EduBeforeBonus || 0), cfg.sectionAfter);
   addTwoColumnEducation(body, dossier.education_left, dossier.education_right, cfg, contentWidth, tableSpecs);
 
   // =========================================================================
@@ -282,6 +663,8 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
   // =========================================================================
   if (includeTechnicalNote && dossier.technical_brief) {
     const tb = dossier.technical_brief;
+    const tbSecBefore = cfg.tbSectionBefore || cfg.sectionBefore;
+    const tbSecAfter = cfg.tbSectionAfter || cfg.sectionAfter;
 
     // --- PAGE 3: HEADER, SCOPE CALLOUT, PROJECTS 1 TO 4 ---
     body.appendPageBreak();
@@ -308,7 +691,7 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
     addCalloutBox(body, scopeText, cfg, contentWidth, "scope_callout", tableSpecs, cfg.tbScopeSize, cfg.tbLineSpacing, cfg.tbCardPadV);
 
     const p1Title = isEn ? "SELECTED LANDMARK ENGINEERING PROJECTS (PART 1)" : "SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 1)";
-    addSectionTitle(body, p1Title, cfg, sectionTitlesSet, cfg.tbSectionSize);
+    addSectionTitle(body, p1Title, cfg, sectionTitlesSet, cfg.tbSectionSize, tbSecBefore, tbSecAfter);
     (tb.projects_part1 || []).forEach(proj => {
       addProjectCard(body, proj, cfg, contentWidth, isEn, tableSpecs);
     });
@@ -317,7 +700,7 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
     body.appendPageBreak();
 
     const p2Title = isEn ? "SELECTED LANDMARK ENGINEERING PROJECTS (PART 2)" : "SÉLECTION DE RÉALISATIONS TECHNIQUES CLÉS (PARTIE 2)";
-    addSectionTitle(body, p2Title, cfg, sectionTitlesSet, cfg.tbSectionSize);
+    addSectionTitle(body, p2Title, cfg, sectionTitlesSet, cfg.tbSectionSize, tbSecBefore, tbSecAfter);
     (tb.projects_part2 || []).forEach(proj => {
       addProjectCard(body, proj, cfg, contentWidth, isEn, tableSpecs);
     });
@@ -325,7 +708,7 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
     const expDeliverableTitle = isEn
       ? "CROSS-FUNCTIONAL EXPERTISE DELIVERABLE TO YOUR ORGANIZATION"
       : "SYNTHÈSE DE VALEUR AJOUTÉE POUR VOTRE ORGANISATION";
-    addSectionTitle(body, expDeliverableTitle, cfg, sectionTitlesSet, cfg.tbSectionSize);
+    addSectionTitle(body, expDeliverableTitle, cfg, sectionTitlesSet, cfg.tbSectionSize, tbSecBefore, tbSecAfter);
     addTwoColumnExpertiseBox(body, tb.expertise_left, tb.expertise_right, cfg, contentWidth, tableSpecs);
 
     const closingNote = isEn
@@ -361,11 +744,13 @@ function renderExecutiveDossierToDoc(docId, dossier, cfg, includeTechnicalNote =
 // STRUCTURAL BUILDERS (DocumentApp)
 // ============================================================================
 
-function addSectionTitle(body, titleUpper, cfg, sectionTitlesSet, fontSizeOverride) {
+function addSectionTitle(body, titleUpper, cfg, sectionTitlesSet, fontSizeOverride, spaceBeforeOverride, spaceAfterOverride) {
   const text = titleUpper.toUpperCase();
   sectionTitlesSet[text] = true;
   const p = body.appendParagraph(text);
-  styleParagraph(p, cfg.fontFamily, fontSizeOverride || cfg.sectionSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, cfg.sectionBefore, cfg.sectionAfter, 1.05);
+  const sBefore = (spaceBeforeOverride !== undefined && spaceBeforeOverride !== null) ? spaceBeforeOverride : cfg.sectionBefore;
+  const sAfter = (spaceAfterOverride !== undefined && spaceAfterOverride !== null) ? spaceAfterOverride : cfg.sectionAfter;
+  styleParagraph(p, cfg.fontFamily, fontSizeOverride || cfg.sectionSize, true, DOSSIER_PALETTE.darkSlate, DocumentApp.HorizontalAlignment.LEFT, sBefore, sAfter, 1.05);
   try {
     p.setAttributes({ [DocumentApp.Attribute.KEEP_WITH_NEXT]: true });
   } catch (e) {}
@@ -431,13 +816,13 @@ function addThreeColumnPillars(body, pillars, cfg, contentWidth, tableSpecs) {
   tableSpecs.push({ type: "pillars_grid" });
 }
 
-function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
+function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs, padBottomOverride) {
   // Borderless 2x2 table:
   //   Row 0: Left = Role — Company (Location) | Right = Dates in Sky Blue
   //   Row 1: Merged full-width cell containing Intro + Bullets + Environment
   // Keeping header + body inside one table eliminates Google Docs' post-table gap between title and intro,
   // while placing the natural inter-table spacing cleanly BETWEEN distinct experiences.
-  const dateColW = 108;
+  const dateColW = Math.min(126, Math.round(108 * Math.max(1, cfg.expDateSize / 8.1)));
   const leftColW = contentWidth - dateColW;
   const expTable = body.appendTable([["", ""], ["", ""]]);
   expTable.setBorderWidth(0);
@@ -487,9 +872,10 @@ function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
   // Row 1: Body cell (merged across both columns in Phase 2 Docs API pass)
   const bodyCell = expTable.getCell(1, 0);
   const emptyCell = expTable.getCell(1, 1);
+  const row1PadBottom = padBottomOverride || 0;
   [bodyCell, emptyCell].forEach(c => {
     c.setPaddingTop(0);
-    c.setPaddingBottom(0);
+    c.setPaddingBottom(row1PadBottom);
     c.setPaddingLeft(0);
     c.setPaddingRight(0);
   });
@@ -523,7 +909,7 @@ function addExperienceBlock(body, exp, cfg, contentWidth, isEn, tableSpecs) {
     populateBulletParagraph(envP, envLabel + exp.environment.trim(), cfg.fontFamily, cfg.bodySize - 0.1, DOSSIER_PALETTE.secondary, DOSSIER_PALETTE.darkSlate, 0, 0, cfg.lineSpacing, 9, 9);
   }
 
-  tableSpecs.push({ type: "exp_block" });
+  tableSpecs.push({ type: "exp_block", padBottom: row1PadBottom });
 }
 
 function addTwoColumnEducation(body, eduLeft, eduRight, cfg, contentWidth, tableSpecs) {
@@ -966,7 +1352,7 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
               fields: "borderLeft,borderTop,borderRight,borderBottom,paddingTop,paddingBottom,paddingLeft,paddingRight"
             }
           });
-          // Row 1: Body (Intro + Bullets + Environment) with zero padding and no borders
+          // Row 1: Body (Intro + Bullets + Environment) with zero top/side padding and adaptive bottom padding
           requests.push({
             updateTableCellStyle: {
               tableRange: { tableCellLocation: { tableStartLocation: { index: tStart }, rowIndex: 1, columnIndex: 0 }, rowSpan: 1, columnSpan: 2 },
@@ -976,7 +1362,7 @@ function applyDocsApiPrecisionStyling(docId, tableSpecs, sectionTitlesSet, cfg) 
                 borderRight: noBorder,
                 borderBottom: noBorder,
                 paddingTop: { magnitude: 0, unit: "PT" },
-                paddingBottom: { magnitude: 0, unit: "PT" },
+                paddingBottom: { magnitude: spec.padBottom || 0, unit: "PT" },
                 paddingLeft: { magnitude: 0, unit: "PT" },
                 paddingRight: { magnitude: 0, unit: "PT" }
               },
